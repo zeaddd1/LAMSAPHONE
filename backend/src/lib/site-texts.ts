@@ -36,8 +36,8 @@ export const SITE_TEXT_FIELDS: SiteTextField[] = [
 
   // منشورات ميتا وThreads وتيليجرام: بدايات إضافية وخواتيم جاهزة تُكتب تلقائياً (لا تظهر في صفحات المتجر)
   { key: "post_openings", group: "منشورات السوشيال: البدايات والخواتيم", label: "بدايات خاصة بلمسة فون (كل سطر بداية، {name} = اسم المنتج)", default: "✨ جديدنا في لمسة فون: {name}\nمع لمسة فون، {name} صار بين يديك\n📱 من لمسة فون إليك: {name}", multiline: true },
-  { key: "post_closing_main", group: "منشورات السوشيال: البدايات والخواتيم", label: "الخاتمة الأساسية (لكل المنتجات)", default: "✅ أصلي ومفحوص | 🛡️ ضمان | 🚚 توصيل للمحافظات\n📍 صنعاء - شارع القصر، أمام السيفي", multiline: true },
-  { key: "post_closing_us", group: "منشورات السوشيال: البدايات والخواتيم", label: "خاتمة الأجهزة الوارد الأمريكي (سامسونج تلقائياً)", default: "🇺🇸 وارد أمريكي بنظافة وكالة | ✅ فحص شامل | 🛡️ ضمان\n📍 صنعاء - شارع القصر، أمام السيفي | 🚚 توصيل للمحافظات", multiline: true },
+  { key: "post_closing_main", group: "منشورات السوشيال: البدايات والخواتيم", label: "الخاتمة الأساسية (تلقائية لكل المنتجات)", default: "✅ أصلي ومفحوص | 🛡️ ضمان | 🚚 توصيل للمحافظات\n📍 صنعاء - شارع القصر، أمام السيفي", multiline: true },
+  { key: "post_closing_us", group: "منشورات السوشيال: البدايات والخواتيم", label: "خاتمة الأجهزة الوارد الأمريكي (تختارها بنفسك)", default: "🇺🇸 وارد أمريكي بنظافة وكالة | ✅ فحص شامل | 🛡️ ضمان\n📍 صنعاء - شارع القصر، أمام السيفي | 🚚 توصيل للمحافظات", multiline: true },
   { key: "post_closing_trust", group: "منشورات السوشيال: البدايات والخواتيم", label: "خاتمة الثقة", default: "💯 ثقتكم أمانة: أجهزة أصلية بضمان، وتفحصها بنفسك قبل الاستلام\n📍 صنعاء - شارع القصر | 🚚 توصيل للمحافظات", multiline: true },
 ]
 
@@ -56,10 +56,9 @@ export function postTextsFrom(texts: Record<string, string>): PostTexts {
 export async function getPostTexts(scope: { resolve: (key: string) => any }): Promise<PostTexts> {
   return postTextsFrom(mergeSiteTexts(await getSiteTextOverrides(scope)))
 }
-// الخاتمة التلقائية: الوارد الأمريكي لأجهزة سامسونج (النسخة الأمريكية)، وإلا الأساسية
-export function autoClosing(pt: PostTexts, brand?: string | null): string {
-  const pick = (k: string) => pt.closings.find((c) => c.key === k)?.text
-  return (String(brand || "").toLowerCase() === "samsung" ? pick("us") : undefined) || pick("main") || ""
+// الخاتمة التلقائية دائماً «الأساسية» لكل المنتجات. «وارد أمريكي» و«الثقة» يختارهما المدير بنفسه فقط.
+export function autoClosing(pt: PostTexts, _brand?: string | null): string {
+  return pt.closings.find((c) => c.key === "main")?.text || ""
 }
 
 const KEYS = new Set(SITE_TEXT_FIELDS.map((f) => f.key))

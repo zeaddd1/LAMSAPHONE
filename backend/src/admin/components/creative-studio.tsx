@@ -94,7 +94,7 @@ async function copyImage(file: File) {
 }
 const openTool = (s: Step) => window.open(TOOLS[s.tool].url, `lp-${s.tool}`)
 
-// تبويب «تصميم الصور» في الاستوديو الإبداعي: onShare يشارك بيانات المنتج وصورة المتجر الناتجة مع تبويبَي «منتج جديد» و«منشور»
+// تبويب «تصميم الصور» في صفحة «إضافة سريعة»: onShare يشارك بيانات المنتج وصورة المتجر الناتجة مع تبويبَي «منتج جديد» و«منشور»
 export function StudioDesign({ onShare, onGoAdd, seed }: { onShare?: (input: StudioInput, mainImage?: File) => void; onGoAdd?: () => void; seed?: { name: string; n: number } }) {
   const saved = useMemo(loadSaved, [])
   const [input, setInput] = useState<StudioInput>({ ...EMPTY_INPUT, ...(saved.input || {}) })
@@ -347,7 +347,7 @@ export function StudioDesign({ onShare, onGoAdd, seed }: { onShare?: (input: Stu
                       <span>{c}</span>
                     </label>
                   ))}
-                  <Text size="small" className="text-ui-fg-subtle">اضغط «أضفه للمتجر الآن»: تنتقل «صورة المتجر الناتجة» وبيانات المنتج إلى تبويب «منتج جديد»، وتُقصّ لمقاس المتجر ويُضاف ختم لمسة فون تلقائياً، فلا تضف شعاراً بنفسك. أو انشرها بلا إضافة من تبويب «منشور فقط».</Text>
+                  <Text size="small" className="text-ui-fg-subtle">اضغط «أضفه للمتجر الآن»: تنتقل «صورة المتجر الناتجة» وبيانات المنتج إلى تبويب «منتج جديد»، وتُقصّ لمقاس المتجر تلقائياً (بلا ختم). أو انشرها بلا إضافة من تبويب «منشور فقط».</Text>
                   <div className="flex flex-wrap gap-2">
                     <Button size="small" disabled={checks.length < CHECKS.length} onClick={() => onGoAdd?.()}>أضفه للمتجر الآن</Button>
                     <Button size="small" variant="secondary" onClick={restart}>إعادة الخطوات</Button>
@@ -470,8 +470,8 @@ export function StudioPublish({ input = EMPTY_INPUT, mainImage }: { input?: Stud
     setAdding((n) => n + list.length)
     for (const f of list) {
       try {
-        // المنشور: قص 4:5 مع ختم لمسة فون (مثل الإضافة السريعة). القصة: الصورة كما هي
-        const pr = await processImage(f, { mode: "contain", autoTrim: true, background: "auto", brand: true })
+        // المنشور: قص 4:5 بلا ختم (طلب المتجر). القصة: الصورة كما هي
+        const pr = await processImage(f, { mode: "contain", autoTrim: true, background: "auto", brand: false, storeBrand: false })
         const story = await toStoryJpeg(f)
         setImgs((xs) => [...xs, { post: pr.jpeg, story, preview: pr.postPreview || pr.preview }])
       } catch {

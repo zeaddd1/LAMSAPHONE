@@ -887,7 +887,7 @@ function MetaPublish({ p, meta, onSaved }: { p: Product; meta: MetaFlags; onSave
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-ui-bg-subtle px-3 py-2">
         <Text size="small">🎨 تريد صوراً أو تصميماً جديداً لهذا المنتج؟</Text>
-        <a className="text-sm font-medium text-ui-fg-interactive underline" href={`/app/quick-add?tab=post&product=${p.id}`}>افتحه في الاستوديو الإبداعي ←</a>
+        <a className="text-sm font-medium text-ui-fg-interactive underline" href={`/app/quick-add?tab=post&product=${p.id}`}>افتحه في إضافة سريعة (منشور فقط) ←</a>
       </div>
       <StylePicker info={preview} hook={hook} onStyle={(s) => (setStyle(s), setHook(undefined))} onHook={setHook} closing={closing} onClosing={setClosing} />
       <div className="flex items-center justify-between gap-2">
@@ -1021,7 +1021,7 @@ function ImagesEditor({ p, onSaved }: { p: Product; onSaved: (p: Product) => voi
         <Text size="xsmall" className="text-ui-fg-subtle">★ تجعل الصورة رئيسية (تظهر أولاً في المتجر). الحفظ يحدّث المتجر مباشرة.</Text>
       </div>
       <a className="self-start text-sm text-ui-fg-interactive underline" href={`/app/quick-add?tab=design&name=${encodeURIComponent(p.title)}`}>
-        ✨ صمّم صوراً جديدة لهذا المنتج في الاستوديو الإبداعي
+        ✨ صمّم صوراً جديدة لهذا المنتج (إضافة سريعة ← تصميم الصور)
       </a>
     </div>
   )

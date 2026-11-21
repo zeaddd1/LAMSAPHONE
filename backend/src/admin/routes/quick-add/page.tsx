@@ -66,7 +66,7 @@ const nameMatches = (name: string, want: string) => {
   return [want, ...(ALIASES[want] || [])].some((a) => n.includes(norm(a).replace(/^ال/, "")))
 }
 
-// الاستوديو الإبداعي: مكان واحد لكل شيء. منتج جديد للمتجر، أو منشور فقط بلا منتج، أو تصميم الصور بالذكاء الاصطناعي،
+// إضافة سريعة: مكان واحد لكل شيء. منتج جديد للمتجر، أو منشور فقط بلا منتج، أو تصميم الصور بالذكاء الاصطناعي،
 // أو إدارة المنتجات ونشرها. بيانات «تصميم الصور» وصورته الناتجة تنتقل تلقائياً لتبويبَي «منتج جديد» و«منشور فقط».
 type Tab = "add" | "post" | "design" | "list"
 const TABS: [Tab, string, string][] = [
@@ -106,7 +106,7 @@ const QuickAddPage = () => {
     <Container className="p-0" dir="rtl">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-4 sm:px-6">
         <div>
-          <Heading level="h1">الاستوديو الإبداعي</Heading>
+          <Heading level="h1">إضافة سريعة</Heading>
           <Text size="small" className="text-ui-fg-subtle">
             صمّم الصور، أضف المنتج للمتجر، أو اكتب منشوراً، ثم انشره على فيسبوك وإنستغرام وThreads وتيليجرام وكتالوج واتساب: الآن أو مجدولاً.
           </Text>
@@ -439,7 +439,7 @@ function AddForm({
       }
     }
   }
-  // صورة المتجر الناتجة من تبويب «تصميم الصور» (تُقصّ وتُختم مثل أي صورة)
+  // صورة المتجر الناتجة من تبويب «تصميم الصور» (تُقصّ مثل أي صورة، بلا ختم)
   const addStudio = async () => {
     if (!studioImage) return
     setProcessing((n) => n + 1)
@@ -1075,6 +1075,6 @@ function AddForm({
   )
 }
 
-export const config = defineRouteConfig({ label: "الاستوديو الإبداعي", icon: Plus })
+export const config = defineRouteConfig({ label: "إضافة سريعة", icon: Plus })
 
 export default QuickAddPage

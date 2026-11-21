@@ -254,11 +254,12 @@ describe("openings and closings from store texts", () => {
     expect(pt.openings.length).toBeGreaterThan(0)
     expect(hooksFor("classic", "S24", pt.openings).some((h) => h.includes("جديدنا") && h.includes("S24"))).toBe(true)
   })
-  it("picks the US-import closing for Samsung, the main one otherwise, and honours an empty closing", () => {
-    expect(autoClosing(pt, "Samsung")).toContain("وارد أمريكي")
+  it("always picks the main closing automatically, and honours an empty closing", () => {
+    expect(autoClosing(pt, "Samsung")).toContain("أصلي ومفحوص")
+    expect(autoClosing(pt, "Samsung")).not.toContain("وارد أمريكي")
     expect(autoClosing(pt, "Apple")).toContain("أصلي ومفحوص")
     const withClosing = buildCaption({ title: "S24", link: "x", closing: autoClosing(pt, "Samsung") })
-    expect(withClosing).toContain("وارد أمريكي")
+    expect(withClosing).toContain("أصلي ومفحوص")
     expect(buildCaption({ title: "S24", link: "x", closing: "" })).not.toContain("📍")
     expect(buildCaption({ title: "S24", link: "x" })).toContain("📍")
     expect(policyWarnings(pt.closings.map((c) => c.text).concat(pt.openings).join("\n"))).toEqual([])

@@ -49,7 +49,7 @@ export async function publishToMeta(scope: Scope, b: PublishBody): Promise<Publi
   const style = POST_STYLES.some((x) => x.key === b.style) ? b.style! : autoStyle(p.metadata?.badge, p.metadata?.specs)
   const pt = await getPostTexts(scope)
   const hook = b.hook ?? (free ? "" : pickHook(style, p.title, p.id, pt.openings))
-  // خاتمة الثقة والضمان: المختارة، وإلا التلقائية (وارد أمريكي لسامسونج)
+  // خاتمة الثقة والضمان: المختارة، وإلا «الأساسية»
   const closing = b.closing ?? autoClosing(pt, p.metadata?.brand)
   const caption = buildCaption({ title: p.title, price, text, hook, closing, link: short.shop, waLink: short.wa, network: "facebook" })
   const igCaption = buildCaption({ title: p.title, price, text, hook, closing, link: short.shop, waLink: short.wa, network: "instagram" })

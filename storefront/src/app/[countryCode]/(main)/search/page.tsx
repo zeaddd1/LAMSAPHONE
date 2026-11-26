@@ -5,13 +5,16 @@ import ProductPreview from "@modules/products/components/product-preview"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { HttpTypes } from "@medusajs/types"
+import { whatsappLink } from "@lib/store-info"
 
 const BACKEND = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000"
-async function smartSearch(q: string): Promise<{ ids: string[]; approximate: boolean; suggestion?: string } | null> {
+type Smart = { ids: string[]; approximate: boolean; suggestion?: string; service?: { key: string; label: string } }
+async function smartSearch(q: string): Promise<Smart | null> {
   try {
     const r = await fetch(`${BACKEND}/store/smart-search?q=${encodeURIComponent(q)}&limit=24`, {
       headers: { "x-publishable-api-key": process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY || "" },
-      next: { revalidate: 30 },
+      // بلا تخزين: نتيجة البحث دائماً من آخر نسخة (الباك إند نفسه يخزّن الفهرس دقيقتين)
+      cache: "no-store",
     })
     return r.ok ? await r.json() : null
   } catch {
@@ -60,8 +63,26 @@ export default async function SearchPage(props: Props) {
           ؟
         </p>
       )}
+      {/* خدمة (صيانة، برمجة، تقسيط…) أو لا توجد نتيجة: بطاقة تواصل عبر واتساب بدل الصفحة الفارغة */}
+      {q && (smart?.service || !products.length) && (
+        <div className="mb-6 flex flex-col gap-2 rounded-xl border border-[#25D366]/40 bg-[#25D366]/5 p-4">
+          <p className="font-bold text-brand-navy">
+            {smart?.service ? `تسأل عن ${smart.service.label}؟` : "لم نجد ما تبحث عنه في المتجر الآن"}
+          </p>
+          <p className="text-sm text-ui-fg-subtle">
+            {smart?.service ? "تواصل معنا عبر واتساب ونجيبك بكل التفاصيل." : "راسلنا عبر واتساب واكتب ما تحتاجه، ونوفره لك أو نقترح عليك الأنسب."}
+          </p>
+          <a
+            href={whatsappLink(`مرحباً لمسة فون، أسأل عن: ${q}`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="self-start rounded-full bg-[#25D366] px-4 py-2 text-sm font-semibold text-white"
+          >
+            💬 تواصل معنا عبر واتساب
+          </a>
+        </div>
+      )}
       {approximate && <p className="mb-4 text-ui-fg-subtle">لم نجد تطابقاً تاماً، وهذه أقرب المنتجات لبحثك:</p>}
-      {q && !products.length && <p className="text-ui-fg-subtle">لا توجد نتائج. جرّب اسماً أقصر مثل «S24» أو «شاحن».</p>}
       <ul className="grid grid-cols-2 gap-x-6 gap-y-8 small:grid-cols-3 medium:grid-cols-4">
         {products.map((p) => (
           <li key={p.id}>

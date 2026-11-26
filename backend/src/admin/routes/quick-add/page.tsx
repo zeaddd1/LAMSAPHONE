@@ -60,10 +60,16 @@ const ALIASES: Record<string, string[]> = {
   إكسسوارات: ["اكسسوار", "accessor"],
   سامسونج: ["سامسونج", "samsung"],
   آبل: ["ابل", "apple", "ايفون", "iphone"],
+  "ساعات ذكية": ["ساعات", "ساعه", "watch"],
 }
+// تطابق الاسم كاملاً أو بدايته (جوالات ← جوال)، وليس أي جزء منه:
+// كانت «آبل» تطابق «شواحن وكابلات» لأن «كابلات» فيها «ابل»، فدخلت ساعات آبل قسم الشواحن خطأً.
 const nameMatches = (name: string, want: string) => {
   const n = norm(name).replace(/^ال/, "")
-  return [want, ...(ALIASES[want] || [])].some((a) => n.includes(norm(a).replace(/^ال/, "")))
+  return [want, ...(ALIASES[want] || [])].some((a) => {
+    const w = norm(a).replace(/^ال/, "")
+    return n === w || (w.length >= 4 && n.startsWith(w))
+  })
 }
 
 // إضافة سريعة: مكان واحد لكل شيء. منتج جديد للمتجر، أو منشور فقط بلا منتج، أو تصميم الصور بالذكاء الاصطناعي،

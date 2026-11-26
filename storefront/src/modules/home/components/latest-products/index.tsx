@@ -3,7 +3,7 @@ import { HttpTypes } from "@medusajs/types"
 import InteractiveLink from "@modules/common/components/interactive-link"
 import ProductPreview from "@modules/products/components/product-preview"
 
-/** أحدث المنتجات في الصفحة الرئيسية */
+/** أحدث المنتجات في الصفحة الرئيسية (من كل الأقسام: جوالات وإكسسوارات وسماعات…) */
 export default async function LatestProducts({ region }: { region: HttpTypes.StoreRegion }) {
   const {
     response: { products },
@@ -15,7 +15,7 @@ export default async function LatestProducts({ region }: { region: HttpTypes.Sto
   return (
     <div className="content-container py-12">
       <div className="flex justify-between items-center mb-8">
-        <h2 className="text-2xl font-bold text-brand-navy">أحدث الجوالات</h2>
+        <h2 className="text-2xl font-bold text-brand-navy">وصل حديثاً</h2>
         <InteractiveLink href="/store">عرض الكل</InteractiveLink>
       </div>
       <ul className="grid grid-cols-2 small:grid-cols-4 gap-x-6 gap-y-10">

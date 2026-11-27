@@ -28,9 +28,8 @@ export default async function ProductPreview({
     product,
   })
 
-  // شارة العرض من لوحة التحكم (مثل: عرض خاص، الأكثر طلباً)
+  // الشارة الوحيدة: ما كتبه صاحب المتجر في لوحة التحكم (مثل: عرض خاص، الأكثر طلباً)، بنفس الشكل في كل التصاميم
   const badge = String((product.metadata as any)?.badge || "").trim().slice(0, 24)
-  const isSamsungPhone = /samsung|galaxy|سامسونج|جالكسي|s\d{2}|note/i.test(product.title || "") && !/شاحن|كيبل|وصل|كفر|سماع|charger|cable|case/i.test(product.title || "")
 
   return (
     <LocalizedClientLink href={`/products/${product.handle}`} className="group lp-card">
@@ -47,13 +46,6 @@ export default async function ProductPreview({
           size="full"
           isFeatured={isFeatured}
         />
-        {/* شارات ثقة لجوالات سامسونج (تخصص المتجر) */}
-        {isSamsungPhone && (
-          <div className="lp-trust mt-2 flex flex-wrap gap-1 text-[11px]">
-            <span className="rounded-full bg-[#fff1e6] px-2 py-0.5 text-[#c24e00]">وارد أمريكا 🇺🇸</span>
-            <span className="rounded-full bg-[#e8f7ee] px-2 py-0.5 text-[#157a3c]">ضمان فحص</span>
-          </div>
-        )}
         <div className="lp-meta flex txt-compact-medium mt-4 justify-between">
           <Text className="text-ui-fg-subtle text-right" dir="auto" data-testid="product-title">
             {product.title}

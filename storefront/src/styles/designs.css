@@ -1550,7 +1550,8 @@ html[data-design="magic"] .lp-pre.lp-in {
 
 /* ───────────── الجوال والشاشات المتوسطة ───────────── */
 @media (max-width: 1024px) {
-  .lp-nav {
+  .lp-nav,
+  .lp-site-header > nav {
     display: none;
   }
   .lp-site-header {

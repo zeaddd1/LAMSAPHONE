@@ -1,7 +1,7 @@
 import { Metadata } from "next"
 
 import FeaturedProducts from "@modules/home/components/featured-products"
-import Hero from "@modules/home/components/hero"
+import { STORE } from "@lib/store-info"
 import BannerCarousel from "@modules/home/components/banner-carousel"
 import FeaturedPicks from "@modules/home/components/featured-picks"
 import { asDesign, getHomeConfig } from "@lib/data/home-config"
@@ -43,8 +43,8 @@ export default async function Home(props: { params: Promise<{ countryCode: strin
 
   return (
     <>
-      {/* الإعلانات من "واجهة المتجر" في اللوحة، وإن لم توجد يظهر الشريط الافتراضي */}
-      {home.banners.length ? <BannerCarousel banners={home.banners} /> : <Hero />}
+      {/* العروض من «واجهة المتجر» في اللوحة تظهر فقط إن وُجد عرض مفعّل؛ بدونها تبدأ الصفحة بالمنتجات مباشرة */}
+      {home.banners.length ? <BannerCarousel banners={home.banners} /> : <h1 className="sr-only">{STORE.name}</h1>}
       <FeaturedPicks title={home.featured_title} region={region} />
       <LatestProducts region={region} />
       {collections?.length ? (

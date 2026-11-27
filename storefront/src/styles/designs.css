@@ -772,3 +772,15 @@ html[data-design="magic"] .lp-card .lp-meta {
   align-items: flex-start;
   gap: 0.35rem;
 }
+
+/* بلا عروض مفعّلة: لا نافذة «عروض الأسبوع»، ويبقى عرض المنتجات وحده في عمود واحد */
+@media (min-width: 1024px) {
+  .lp-hero.lp-hero-solo {
+    grid-template-columns: 1fr;
+  }
+}
+.lp-hero-solo .lp-stage {
+  width: 100%;
+  max-width: 880px;
+  margin-inline: auto;
+}

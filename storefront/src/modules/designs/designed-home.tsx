@@ -1,7 +1,7 @@
 import { listProducts } from "@lib/data/products"
 import { getSiteTexts, paragraphs } from "@lib/data/site-texts"
 import type { Design, HomeConfig } from "@lib/data/home-config"
-import { whatsappLink } from "@lib/store-info"
+import { STORE, whatsappLink } from "@lib/store-info"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { PREVIEW_FIELDS } from "@lib/util/product-fields"
 import { sortProducts } from "@lib/util/sort-products"
@@ -86,13 +86,17 @@ function Stage({ products }: { products: HttpTypes.StoreProduct[] }) {
 
 export default async function DesignedHome({ design, home, region }: { design: Exclude<Design, "classic">; home: HomeConfig; region: HttpTypes.StoreRegion }) {
   const [t, stage] = await Promise.all([getSiteTexts(), spotlight(region)])
+  const hasOffers = home.banners.length > 0
   const metrics = [t.design_metric_1, t.design_metric_2, t.design_metric_3].filter(Boolean)
   const standards = [t.design_std_1, t.design_std_2, t.design_std_3, t.design_std_4]
     .map((s) => paragraphs(s))
     .filter((p) => p.length)
   return (
     <div className={`lp-home lp-home-${design}`}>
-      <section className="lp-hero lp-reveal">
+      {/* نافذة «عروض الأسبوع» (نصوص البطل) تظهر فقط عند وجود عرض مفعّل في «واجهة المتجر»، وإلا تبقى المنتجات فقط */}
+      {!hasOffers && <h1 className="sr-only">{STORE.name}</h1>}
+      {(hasOffers || stage.length > 0) && (
+      <section className={`lp-hero lp-reveal${hasOffers ? "" : " lp-hero-solo"}`}>
         {design === "magic" && (
           <div className="lp-aurora" aria-hidden="true">
             <i />
@@ -100,6 +104,7 @@ export default async function DesignedHome({ design, home, region }: { design: E
             <i />
           </div>
         )}
+        {hasOffers && (
         <div className="lp-hero-copy">
           <div>
             <span className="lp-eyebrow">
@@ -128,8 +133,10 @@ export default async function DesignedHome({ design, home, region }: { design: E
             </div>
           )}
         </div>
+        )}
         <Stage products={stage} />
       </section>
+      )}
 
       {home.banners.length > 0 && (
         <div className="lp-banners lp-reveal">

@@ -49,12 +49,12 @@ export default async function ProductPreview({
         />
         {/* شارات ثقة لجوالات سامسونج (تخصص المتجر) */}
         {isSamsungPhone && (
-          <div className="mt-2 flex flex-wrap gap-1 text-[11px]">
+          <div className="lp-trust mt-2 flex flex-wrap gap-1 text-[11px]">
             <span className="rounded-full bg-[#fff1e6] px-2 py-0.5 text-[#c24e00]">وارد أمريكا 🇺🇸</span>
             <span className="rounded-full bg-[#e8f7ee] px-2 py-0.5 text-[#157a3c]">ضمان فحص</span>
           </div>
         )}
-        <div className="flex txt-compact-medium mt-4 justify-between">
+        <div className="lp-meta flex txt-compact-medium mt-4 justify-between">
           <Text className="text-ui-fg-subtle text-right" dir="auto" data-testid="product-title">
             {product.title}
           </Text>

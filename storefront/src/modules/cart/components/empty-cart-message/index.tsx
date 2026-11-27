@@ -13,8 +13,7 @@ const EmptyCartMessage = () => {
         {t("Cart")}
       </Heading>
       <Text className="text-base-regular mt-4 mb-6 max-w-[32rem]">
-        You don&apos;t have anything in your cart. Let&apos;s change that, use
-        the link below to start browsing our products.
+        سلتك فارغة حالياً. تصفّح منتجاتنا من الرابط بالأسفل وأضف ما يعجبك.
       </Text>
       <div>
         <InteractiveLink href="/store">{t("Explore products")}</InteractiveLink>

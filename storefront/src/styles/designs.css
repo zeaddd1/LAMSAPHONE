@@ -763,3 +763,17 @@ html[data-design="magic"] .lp-reveal.lp-pre {
     transition: none;
   }
 }
+
+/* بطاقات المنتج في التصاميم الجديدة: الاسم فوق السعر (لا يضيق على الجوال)، وبدون شارات ثابتة غير مأخوذة من بيانات المنتج */
+html[data-design="gallery"] .lp-card .lp-meta,
+html[data-design="boutique"] .lp-card .lp-meta,
+html[data-design="magic"] .lp-card .lp-meta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+html[data-design="gallery"] .lp-trust,
+html[data-design="boutique"] .lp-trust,
+html[data-design="magic"] .lp-trust {
+  display: none;
+}

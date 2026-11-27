@@ -163,7 +163,7 @@ const StorefrontHomePage = () => {
       <Container className="flex flex-col gap-3 px-6 py-4">
         <div>
           <Heading level="h2">تصميم المتجر</Heading>
-          <Text size="small" className="text-ui-fg-subtle">اختر شكل واجهة المتجر لكل الزبائن، ثم «حفظ التغييرات». كل التصاميم فيها نفس المحتوى والمزايا (البحث، الأقسام، السلة، واتساب، النصوص، العروض). جرّب أي تصميم قبل حفظه بزر «معاينة».</Text>
+          <Text size="small" className="text-ui-fg-subtle">اختر شكل واجهة المتجر لكل الزبائن، ثم «حفظ التغييرات». كل التصاميم فيها نفس المحتوى والمزايا (البحث، الأقسام، السلة، واتساب، النصوص، العروض). الصورة المصغّرة توضح شكل كل تصميم، والاختيار يتم من هنا فقط (لا يظهر أي اختيار للتصميم في المتجر). بعد الحفظ يظهر التصميم للزبائن خلال دقيقة.</Text>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {DESIGNS.map((d) => {
@@ -178,9 +178,6 @@ const StorefrontHomePage = () => {
                   </div>
                   <Text size="xsmall" className="text-ui-fg-subtle">{d.hint}</Text>
                 </button>
-                <a className="self-start text-xs text-ui-fg-interactive underline" href={`https://lamsaphone.yemenbay.com/ye?preview_design=${d.key}`} target="_blank" rel="noreferrer">
-                  معاينة ←
-                </a>
               </div>
             )
           })}

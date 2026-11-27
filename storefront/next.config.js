@@ -41,6 +41,11 @@ const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
   poweredByHeader: false,
+  // مكتبة واجهة Medusa تُستورد من ملف واحد يجمع كل مكوناتها (تقويم، محرر كود، نوافذ...)،
+  // فتُحمَّل كلها للزائر. هذا الخيار يحمّل فقط المكونات المستخدمة فعلاً.
+  experimental: {
+    optimizePackageImports: ["@medusajs/ui", "@medusajs/icons"],
+  },
   eslint: { ignoreDuringBuilds: true },
   // أخطاء أنواع موروثة من الـ starter مع إصدار types الأحدث؛ نفحص ملفاتنا بـ tsc يدوياً
   typescript: { ignoreBuildErrors: true },

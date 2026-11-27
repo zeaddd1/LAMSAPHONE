@@ -48,6 +48,15 @@ const Thumbnail: React.FC<ThumbnailProps> = ({
   )
 }
 
+const SIZES: Record<NonNullable<ThumbnailProps["size"]>, string> = {
+  small: "180px",
+  medium: "290px",
+  large: "440px",
+  square: "128px",
+  // بطاقات الشبكة: عمودان على الجوال، 3–4 على الكمبيوتر
+  full: "(max-width: 576px) 50vw, (max-width: 1024px) 34vw, 320px",
+}
+
 const ImageOrPlaceholder = ({
   image,
   size,
@@ -60,7 +69,8 @@ const ImageOrPlaceholder = ({
       className="absolute inset-0 object-contain object-center"
       draggable={false}
       quality={50}
-      sizes="(max-width: 576px) 280px, (max-width: 768px) 360px, (max-width: 992px) 480px, 800px"
+      // عرض الصورة الحقيقي في الصفحة، حتى لا يحمّل الجوال صورة أكبر من البطاقة
+      sizes={SIZES[size || "full"]}
       fill
     />
   ) : (

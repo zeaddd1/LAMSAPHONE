@@ -24,7 +24,7 @@ export default async function Footer() {
               href="/"
               className="flex items-center"
             >
-              <Image src="/logo.png" alt="لمسة فون - Lamsa Phone" width={1379} height={1069} quality={100} className="h-20 w-auto" />
+              <Image src="/logo.png" alt="لمسة فون - Lamsa Phone" width={1379} height={1069} quality={90} sizes="112px" className="h-20 w-auto" />
             </LocalizedClientLink>
           </div>
           <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3">

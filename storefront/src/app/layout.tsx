@@ -5,7 +5,7 @@ import { STORE } from "@lib/store-info"
 import WhatsAppButton from "@modules/common/components/whatsapp-button"
 import GoogleAnalytics from "@modules/common/components/google-analytics"
 import { Metadata } from "next"
-import { IBM_Plex_Sans_Arabic, Tajawal } from "next/font/google"
+import { IBM_Plex_Mono, IBM_Plex_Sans_Arabic, Tajawal } from "next/font/google"
 import { getHomeConfig } from "@lib/data/home-config"
 import DesignRuntime from "@modules/designs/design-runtime"
 import "styles/globals.css"
@@ -13,8 +13,9 @@ import "styles/designs.css"
 
 // خط عربي: نحمّل الأوزان المستخدمة فقط
 const tajawal = Tajawal({ subsets: ["arabic", "latin"], weight: ["400", "500", "700"], display: "swap", variable: "--font-tajawal" })
-// خط تصميمَي «جاليري» و«بوتيك» فقط: لا يُحمَّل مسبقاً، ولا يُنزَّل إلا إن استُخدم
-const plex = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "600", "700"], display: "swap", variable: "--font-plex", preload: false })
+// خطا التصاميم الجديدة (كما في ملفات التصميم): لا يُحمَّلان مسبقاً، ولا يُنزَّلان إلا في تلك التصاميم
+const plex = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-plex", preload: false })
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap", variable: "--font-plex-mono", preload: false })
 
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
@@ -46,7 +47,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const [rates, home] = await Promise.all([getExchangeRates(), getHomeConfig()])
   const design = home.design
   return (
-    <html lang="ar" dir="rtl" data-mode={design === "magic" ? "dark" : "light"} data-design={design} className={`${tajawal.variable} ${plex.variable}${design === "magic" ? " dark" : ""}`}>
+    <html lang="ar" dir="rtl" data-mode="light" data-design={design} className={`${tajawal.variable} ${plex.variable} ${plexMono.variable}`}>
       <body className={tajawal.className}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd).replace(/</g, "\\u003c") }} />
         <GoogleAnalytics />

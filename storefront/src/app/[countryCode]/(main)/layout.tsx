@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 
 import { listCartOptions, retrieveCart } from "@lib/data/cart"
+import { getHomeConfig } from "@lib/data/home-config"
 import { retrieveCustomer } from "@lib/data/customer"
 import { getBaseURL } from "@lib/util/env"
 import { StoreCartShippingOption } from "@medusajs/types"
@@ -15,7 +16,12 @@ export const metadata: Metadata = {
 
 export default async function PageLayout(props: { children: React.ReactNode }) {
   // بالتوازي (كانا متتاليين)
-  const [customer, cart] = await Promise.all([retrieveCustomer(), retrieveCart()])
+  const [customer, cart, home] = await Promise.all([retrieveCustomer(), retrieveCart(), getHomeConfig()])
+  // هيدر وفوتر التصميم المحفوظ في لوحة التحكم؛ كود التصاميم الجديدة يُحمَّل فقط عند اختيارها
+  const designed = home.design !== "classic"
+  const [Header, SiteFooter] = designed
+    ? await Promise.all([import("@modules/designs/shell/design-header").then((m) => m.default), import("@modules/designs/shell/design-footer").then((m) => m.default)])
+    : [Nav, Footer]
   let shippingOptions: StoreCartShippingOption[] = []
 
   if (cart) {
@@ -26,7 +32,7 @@ export default async function PageLayout(props: { children: React.ReactNode }) {
 
   return (
     <>
-      <Nav />
+      <Header />
       {customer && cart && (
         <CartMismatchBanner customer={customer} cart={cart} />
       )}
@@ -39,7 +45,7 @@ export default async function PageLayout(props: { children: React.ReactNode }) {
         />
       )}
       {props.children}
-      <Footer />
+      <SiteFooter />
     </>
   )
 }

@@ -3,6 +3,8 @@ import { t } from "@lib/i18n/ar"
 import { listCategories } from "@lib/data/categories"
 import { listCollections } from "@lib/data/collections"
 import { getSiteTexts } from "@lib/data/site-texts"
+import { getHomeConfig } from "@lib/data/home-config"
+import SocialLinks from "@modules/designs/social-links"
 import { Text, clx } from "@medusajs/ui"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -13,7 +15,7 @@ export default async function Footer() {
   })
   const productCategories = await listCategories()
   // نصوص الفوتر من لوحة التحكم ← نصوص المتجر
-  const tx = await getSiteTexts()
+  const [tx, home] = await Promise.all([getSiteTexts(), getHomeConfig()])
 
   return (
     <footer className="lp-footer border-t border-ui-border-base w-full">
@@ -133,11 +135,9 @@ export default async function Footer() {
               <a href="https://wa.me/967777128281" target="_blank" rel="noopener noreferrer" dir="ltr" className="hover:text-ui-fg-base">
                 +967 777 128 281
               </a>
-              {" · "}
-              <a href="https://www.instagram.com/lamsaphone7/" target="_blank" rel="noopener noreferrer" dir="ltr" className="hover:text-ui-fg-base">
-                Instagram @lamsaphone7
-              </a>
             </span>
+            {/* أيقونات التواصل المفعّلة من «واجهة المتجر» */}
+            <SocialLinks socials={home.socials} className="lp-social-classic" />
             <span>© {new Date().getFullYear()} {tx.footer_copyright}</span>
           </div>
         </div>

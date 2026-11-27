@@ -3,21 +3,31 @@ import { BuildingStorefront } from "@medusajs/icons"
 import { Badge, Button, Container, Heading, Input, Label, Select, Switch, Text, Textarea, toast } from "@medusajs/ui"
 import { useEffect, useMemo, useState } from "react"
 import { sdk } from "../../lib/sdk"
+import { cleanSocials, safeSocialUrl, type SocialKey, type SocialLink } from "../../lib/socials"
 
 // صفحة "واجهة المتجر": الإعلانات أعلى الصفحة الرئيسية والمنتجات المميزة، تُحفظ في بيانات المتجر (metadata) بلا أي تعديل على قاعدة البيانات.
 
 type Banner = { id: string; active: boolean; badge: string; title: string; subtitle: string; cta: string; link: string; image: string; theme: string }
 type Design = "classic" | "gallery" | "boutique" | "magic"
-type Cfg = { banners: Banner[]; featured: string[]; featured_title: string; design: Design }
+type Cfg = { banners: Banner[]; featured: string[]; featured_title: string; design: Design; socials: SocialLink[] }
 
 // تصاميم واجهة المتجر: يختار المدير واحداً، ويظهر لكل الزبائن. لا شيء عن التصاميم يظهر في المتجر نفسه.
 const DESIGNS: { key: Design; name: string; hint: string; bg: string; surface: string; ink: string; accent: string; radius: number; dark?: boolean }[] = [
   { key: "classic", name: "الحالي", hint: "التصميم الحالي للمتجر كما هو.", bg: "#ffffff", surface: "#f3f4f6", ink: "#0F2A47", accent: "#FF6000", radius: 8 },
   { key: "gallery", name: "جاليري سويسري", hint: "خطوط رفيعة وشبكة منتجات أنيقة وعنوان تحريري كبير.", bg: "#F5F5F2", surface: "#ffffff", ink: "#0C0C0C", accent: "#FF6000", radius: 0 },
   { key: "boutique", name: "بوتيك", hint: "واجهة فاخرة ببطاقات مستديرة وعرض مضيء للمنتج المميز.", bg: "#F4F6F9", surface: "#ffffff", ink: "#0F2A47", accent: "#FF6000", radius: 18 },
-  { key: "magic", name: "لمسة سحرية", hint: "تفاعلي داكن: إضاءة برتقالية متحركة، وبطاقات تميل وتتوهج مع الماوس واللمس.", bg: "#0B1020", surface: "#141B2E", ink: "#F4F6FB", accent: "#FF6000", radius: 16, dark: true },
+  { key: "magic", name: "لمسة سحرية", hint: "نهاري فاتح وتفاعلي: توهج برتقالي ناعم، وبطاقات تظهر تدريجياً وتميل مع الماوس واللمس.", bg: "#FFF8F2", surface: "#ffffff", ink: "#1A1410", accent: "#FF6000", radius: 16 },
 ]
 
+const SOCIAL_NAMES: Record<SocialKey, string> = { whatsapp: "واتساب", instagram: "إنستغرام", facebook: "فيسبوك", snapchat: "سناب شات", tiktok: "تيك توك", telegram: "تيليجرام" }
+const SOCIAL_HINTS: Record<SocialKey, string> = {
+  whatsapp: "https://wa.me/967777128281",
+  instagram: "https://www.instagram.com/lamsaphone7/",
+  facebook: "https://www.facebook.com/اسم-الصفحة",
+  snapchat: "https://www.snapchat.com/add/اسم-الحساب",
+  tiktok: "https://www.tiktok.com/@اسم-الحساب",
+  telegram: "https://t.me/اسم-القناة",
+}
 const DesignPreview = ({ d }: { d: (typeof DESIGNS)[number] }) => (
   <div className="flex h-28 flex-col gap-1.5 overflow-hidden p-2" style={{ background: d.bg, borderRadius: Math.min(d.radius, 12) }}>
     <div className="flex items-center justify-between">
@@ -98,7 +108,7 @@ const BannerPreview = ({ b }: { b: Banner }) => {
 const StorefrontHomePage = () => {
   const [storeId, setStoreId] = useState("")
   const [meta, setMeta] = useState<Record<string, any>>({})
-  const [cfg, setCfg] = useState<Cfg>({ banners: [], featured: [], featured_title: "", design: "classic" })
+  const [cfg, setCfg] = useState<Cfg>({ banners: [], featured: [], featured_title: "", design: "classic", socials: cleanSocials(undefined) })
   const [featuredInfo, setFeaturedInfo] = useState<Record<string, P>>({})
   const [saving, setSaving] = useState(false)
   const [dirty, setDirty] = useState(false)
@@ -113,7 +123,7 @@ const StorefrontHomePage = () => {
         setMeta(s.metadata || {})
         const h = s.metadata?.lamsa_home || {}
         // الكحلي القديم يصير أبيض
-        const c: Cfg = { banners: (h.banners || []).map((b: Banner) => (b.theme === "navy" ? { ...b, theme: "light" } : b)), featured: h.featured || [], featured_title: h.featured_title || "", design: DESIGNS.some((d) => d.key === h.design) ? h.design : "classic" }
+        const c: Cfg = { banners: (h.banners || []).map((b: Banner) => (b.theme === "navy" ? { ...b, theme: "light" } : b)), featured: h.featured || [], featured_title: h.featured_title || "", design: DESIGNS.some((d) => d.key === h.design) ? h.design : "classic", socials: cleanSocials(h.socials, s.metadata?.telegram?.chat_id) }
         setCfg(c)
         if (c.featured.length) {
           const pr: any = await sdk.admin.product.list({ id: c.featured, limit: 50, fields: "id,title,handle,thumbnail" } as any)
@@ -136,7 +146,10 @@ const StorefrontHomePage = () => {
   const save = async () => {
     setSaving(true)
     try {
-      const lamsa_home = { ...cfg, banners: cfg.banners.filter((b) => b.title.trim()) }
+      const bad = cfg.socials.find((x) => x.url.trim() && !safeSocialUrl(x.key, x.url.trim()))
+      if (bad) throw new Error(`رابط ${SOCIAL_NAMES[bad.key]} غير صحيح: يجب أن يبدأ بـ https ومن موقع ${SOCIAL_NAMES[bad.key]} نفسه`)
+      const socials = cfg.socials.map((x) => ({ key: x.key, url: safeSocialUrl(x.key, x.url.trim()), on: x.on }))
+      const lamsa_home = { ...cfg, socials, banners: cfg.banners.filter((b) => b.title.trim()) }
       await sdk.admin.store.update(storeId, { metadata: { ...meta, lamsa_home } } as any)
       setMeta((m) => ({ ...m, lamsa_home }))
       setDirty(false)
@@ -178,6 +191,31 @@ const StorefrontHomePage = () => {
                   </div>
                   <Text size="xsmall" className="text-ui-fg-subtle">{d.hint}</Text>
                 </button>
+              </div>
+            )
+          })}
+        </div>
+      </Container>
+
+      <Container className="flex flex-col gap-3 px-6 py-4">
+        <div>
+          <Heading level="h2">روابط التواصل في أسفل المتجر</Heading>
+          <Text size="small" className="text-ui-fg-subtle">تظهر أيقونة كل شبكة في أسفل المتجر بكل التصاميم إذا كان رابطها مكتوباً ومفعّلاً. الرابط يبدأ بـ https ومن موقع الشبكة نفسها.</Text>
+        </div>
+        <div className="flex flex-col gap-2">
+          {cfg.socials.map((s, i) => {
+            const bad = Boolean(s.url.trim()) && !safeSocialUrl(s.key, s.url.trim())
+            return (
+              <div key={s.key} className="grid items-center gap-2 sm:grid-cols-[110px_1fr_auto]">
+                <Label>{SOCIAL_NAMES[s.key]}</Label>
+                <div>
+                  <Input dir="ltr" value={s.url} placeholder={SOCIAL_HINTS[s.key]} onChange={(e) => update((c) => ({ ...c, socials: c.socials.map((x, k) => (k === i ? { ...x, url: e.target.value } : x)) }))} />
+                  {bad && <Text size="xsmall" className="text-ui-fg-error">الرابط غير صحيح لهذه الشبكة (مثال: {SOCIAL_HINTS[s.key]})</Text>}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Switch checked={s.on} onCheckedChange={(on) => update((c) => ({ ...c, socials: c.socials.map((x, k) => (k === i ? { ...x, on } : x)) }))} />
+                  <Text size="xsmall" className="text-ui-fg-subtle">{s.on ? "ظاهر" : "مخفي"}</Text>
+                </div>
               </div>
             )
           })}

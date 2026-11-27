@@ -1,34 +1,28 @@
+import { listCategories } from "@lib/data/categories"
 import { listProducts } from "@lib/data/products"
 import { getSiteTexts, paragraphs } from "@lib/data/site-texts"
 import type { Design, HomeConfig } from "@lib/data/home-config"
-import { STORE, whatsappLink } from "@lib/store-info"
+import { whatsappLink } from "@lib/store-info"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { PREVIEW_FIELDS } from "@lib/util/product-fields"
 import { sortProducts } from "@lib/util/sort-products"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import Price from "@modules/common/components/price"
 import BannerCarousel from "@modules/home/components/banner-carousel"
-import FeaturedPicks from "@modules/home/components/featured-picks"
-import LatestProducts from "@modules/home/components/latest-products"
-import PreviewPrice from "@modules/products/components/product-preview/price"
+import ProductPreview from "@modules/products/components/product-preview"
 import Image from "next/image"
+import { brandOf } from "./design-cell"
 
-// الصفحة الرئيسية لتصاميم «جاليري» و«بوتيك» و«لمسة سحرية»: نفس المحتوى الحقيقي من المتجر
-// (النصوص من «نصوص المتجر»، والمنتجات المرتّبة، والعروض، والأقسام)، والشكل من designs.css حسب التصميم.
+// الصفحة الرئيسية لتصاميم «جاليري» و«بوتيك» و«لمسة سحرية» بنفس أقسام ملفات التصميم:
+// الواجهة غير المتماثلة (النص والمزايا + عرض 3 منتجات بمبدّل)، العروض المفعّلة فقط، شريط الأقسام،
+// شبكة المنتجات، ثم شريط المزايا. كل المحتوى حقيقي من المتجر ومن «نصوص المتجر».
 
 const ranked = (p: HttpTypes.StoreProduct) => {
   const r = (p.metadata as any)?.rank
   return r !== null && r !== undefined && r !== "" && Number.isFinite(Number(r))
 }
-
-// أول 3 منتجات في ترتيب العرض (أو الأحدث) للعرض الكبير أعلى الصفحة
-async function spotlight(region: HttpTypes.StoreRegion) {
-  const {
-    response: { products },
-  } = await listProducts({ regionId: region.id, queryParams: { limit: 100, fields: PREVIEW_FIELDS } as any })
-  const top = sortProducts(products.filter(ranked), "created_at")
-  return (top.length ? top : sortProducts(products, "created_at")).slice(0, 3)
-}
+const GRID = 12
 
 function Stage({ products }: { products: HttpTypes.StoreProduct[] }) {
   if (!products.length) return null
@@ -42,39 +36,45 @@ function Stage({ products }: { products: HttpTypes.StoreProduct[] }) {
         {products.map((p, i) => {
           const { cheapestPrice } = getProductPrice({ product: p })
           const img = p.thumbnail || (p.images as any)?.[0]?.url
+          const badge = String((p.metadata as any)?.badge || "").trim().slice(0, 24)
           return (
             <div key={p.id} className={`lp-stage-panel lp-stage-panel-${i}`}>
-              <LocalizedClientLink href={`/products/${p.handle}`} className="lp-stage-media" aria-label={p.title}>
-                {img ? (
-                  <Image src={img} alt={`${p.title} - لمسة فون`} fill sizes="(max-width: 1024px) 70vw, 420px" priority={i === 0} className="object-contain" />
-                ) : null}
-              </LocalizedClientLink>
-              <div className="lp-stage-info">
-                <span className="lp-stage-code">{String(i + 1).padStart(2, "0")}</span>
-                <h3 dir="auto">{p.title}</h3>
-                {(p.metadata as any)?.badge ? <span className="lp-stage-badge">{String((p.metadata as any).badge).slice(0, 24)}</span> : null}
-                <div className="lp-stage-price">
+              <div className="lp-stage-top lp-mono">
+                <span>FEATURED // {String(i + 1).padStart(2, "0")}</span>
+                <span>{badge || "LAMSA · SANAA"}</span>
+              </div>
+              <div className="lp-stage-visual">
+                <LocalizedClientLink href={`/products/${p.handle}`} className="lp-stage-media" aria-label={p.title}>
+                  {img ? <Image src={img} alt={`${p.title} - لمسة فون`} fill sizes="(max-width: 1024px) 60vw, 300px" priority={i === 0} className="object-contain" /> : null}
+                </LocalizedClientLink>
+                <div className="lp-stage-info">
+                  <h3 dir="auto">
+                    <LocalizedClientLink href={`/products/${p.handle}`}>{p.title}</LocalizedClientLink>
+                  </h3>
+                  <p>{p.subtitle || brandOf(p.title)}</p>
                   {cheapestPrice ? (
-                    <PreviewPrice price={cheapestPrice} />
+                    <LocalizedClientLink href={`/products/${p.handle}`} className="lp-action">
+                      <span className="lp-mono">
+                        <Price amount={cheapestPrice.calculated_price_number} />
+                      </span>
+                      <span>عرض المنتج</span>
+                    </LocalizedClientLink>
                   ) : (
-                    <a href={whatsappLink(`مرحباً لمسة فون، كم سعر ${p.title}؟`)} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn-wa">
+                    <a href={whatsappLink(`مرحباً لمسة فون، كم سعر ${p.title}؟`)} target="_blank" rel="noopener noreferrer" className="lp-action is-wa">
                       السعر عبر واتساب
                     </a>
                   )}
                 </div>
-                <LocalizedClientLink href={`/products/${p.handle}`} className="lp-btn lp-btn-ghost">
-                  عرض المنتج
-                </LocalizedClientLink>
               </div>
             </div>
           )
         })}
       </div>
       {products.length > 1 && (
-        <div className="lp-stage-tabs" role="tablist">
+        <div className="lp-stage-tabs">
           {products.map((p, i) => (
             <label key={p.id} htmlFor={`lp-st-${i}`} className={`lp-stage-tab lp-stage-tab-${i}`}>
-              <span>{String(i + 1).padStart(2, "0")}</span>
+              <span className="lp-mono">{String(i + 1).padStart(2, "0")}</span>
               <strong dir="auto">{p.title}</strong>
             </label>
           ))}
@@ -85,18 +85,24 @@ function Stage({ products }: { products: HttpTypes.StoreProduct[] }) {
 }
 
 export default async function DesignedHome({ design, home, region }: { design: Exclude<Design, "classic">; home: HomeConfig; region: HttpTypes.StoreRegion }) {
-  const [t, stage] = await Promise.all([getSiteTexts(), spotlight(region)])
-  const hasOffers = home.banners.length > 0
+  const [t, categories, list] = await Promise.all([
+    getSiteTexts(),
+    listCategories().catch(() => []),
+    listProducts({ regionId: region.id, queryParams: { limit: 100, fields: PREVIEW_FIELDS } as any }),
+  ])
+  const products = list.response.products
+  const top = sortProducts(products.filter(ranked), "created_at")
+  const stage = (top.length ? top : sortProducts(products, "created_at")).slice(0, 3)
+  // ترتيب العرض أولاً (من تبويب المنتجات) ثم الأحدث
+  const rest = sortProducts(products.filter((p) => !ranked(p)), "created_at")
+  const grid = [...top, ...rest].slice(0, GRID)
+  const cats = (categories || []).filter((c) => !c.parent_category).slice(0, 6)
   const metrics = [t.design_metric_1, t.design_metric_2, t.design_metric_3].filter(Boolean)
-  const standards = [t.design_std_1, t.design_std_2, t.design_std_3, t.design_std_4]
-    .map((s) => paragraphs(s))
-    .filter((p) => p.length)
+  const standards = [t.design_std_1, t.design_std_2, t.design_std_3, t.design_std_4].map((s) => paragraphs(s)).filter((p) => p.length)
+
   return (
     <div className={`lp-home lp-home-${design}`}>
-      {/* نافذة «عروض الأسبوع» (نصوص البطل) تظهر فقط عند وجود عرض مفعّل في «واجهة المتجر»، وإلا تبقى المنتجات فقط */}
-      {!hasOffers && <h1 className="sr-only">{STORE.name}</h1>}
-      {(hasOffers || stage.length > 0) && (
-      <section className={`lp-hero lp-reveal${hasOffers ? "" : " lp-hero-solo"}`}>
+      <section className="lp-hero lp-reveal">
         {design === "magic" && (
           <div className="lp-aurora" aria-hidden="true">
             <i />
@@ -104,21 +110,24 @@ export default async function DesignedHome({ design, home, region }: { design: E
             <i />
           </div>
         )}
-        {hasOffers && (
         <div className="lp-hero-copy">
           <div>
-            <span className="lp-eyebrow">
+            <div className="lp-eyebrow">
               <span className="lp-dot" />
-              {t.hero_badge}
-            </span>
-            <h1 className="lp-h1">{t.hero_title}</h1>
-            <p className="lp-lead">{t.hero_text}</p>
+              <span>{t.design_hero_eyebrow}</span>
+            </div>
+            <h1 className="lp-h1">{t.design_hero_title}</h1>
+            <p className="lp-lead">{t.design_hero_text}</p>
             <div className="lp-cta">
-              <LocalizedClientLink href="/store" className="lp-btn lp-btn-solid">
-                {t.hero_cta}
-              </LocalizedClientLink>
-              <a href={whatsappLink("مرحباً لمسة فون، أرغب بالاستفسار عن الأجهزة المتوفرة")} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn-ghost">
-                استفسار عبر واتساب
+              <a href="#lp-catalog" className="lp-btn lp-btn-solid">
+                <span>{t.design_hero_cta}</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <line x1="19" y1="12" x2="5" y2="12" />
+                  <polyline points="12 19 5 12 12 5" />
+                </svg>
+              </a>
+              <a href={whatsappLink("مرحباً لمسة فون، أرغب بالاستفسار عن الأجهزة المتوفرة اليوم")} target="_blank" rel="noopener noreferrer" className="lp-btn lp-btn-ghost">
+                استفسار فوري عبر واتساب
               </a>
             </div>
           </div>
@@ -126,31 +135,65 @@ export default async function DesignedHome({ design, home, region }: { design: E
             <div className="lp-metrics">
               {metrics.map((m, i) => (
                 <div key={i} className="lp-metric">
-                  <small>{String(i + 1).padStart(2, "0")}</small>
+                  <small className="lp-mono">{String(i + 1).padStart(2, "0")} / 03</small>
                   <strong>{m}</strong>
                 </div>
               ))}
             </div>
           )}
         </div>
-        )}
         <Stage products={stage} />
       </section>
-      )}
 
+      {/* العروض: تظهر فقط عند وجود عرض مفعّل في «واجهة المتجر» */}
       {home.banners.length > 0 && (
         <div className="lp-banners lp-reveal">
           <BannerCarousel banners={home.banners} />
         </div>
       )}
-      <FeaturedPicks title={home.featured_title} region={region} />
-      <LatestProducts region={region} />
+
+      {grid.length > 0 && (
+        <section id="lp-catalog" className="lp-catalog">
+          <div className="lp-catalog-bar">
+            <div className="lp-catalog-title">
+              <h2>{t.design_catalog_title}</h2>
+              <span className="lp-mono">({products.length})</span>
+            </div>
+            {cats.length > 0 && (
+              <nav className="lp-pills" aria-label="الأقسام">
+                <LocalizedClientLink href="/store" className="lp-pill is-on">
+                  الكل
+                </LocalizedClientLink>
+                {cats.map((c) => (
+                  <LocalizedClientLink key={c.id} href={`/categories/${c.handle}`} className="lp-pill">
+                    {c.name}
+                  </LocalizedClientLink>
+                ))}
+              </nav>
+            )}
+          </div>
+          <ul className="lp-grid">
+            {grid.map((p) => (
+              <li key={p.id}>
+                <ProductPreview product={p} region={region} />
+              </li>
+            ))}
+          </ul>
+          {products.length > grid.length && (
+            <div className="lp-more">
+              <LocalizedClientLink href="/store" className="lp-btn lp-btn-ghost">
+                عرض كل المنتجات ({products.length})
+              </LocalizedClientLink>
+            </div>
+          )}
+        </section>
+      )}
 
       {standards.length > 0 && (
         <section className="lp-standards lp-reveal">
           {standards.map((p, i) => (
             <div key={i} className="lp-standard">
-              <span>{String(i + 1).padStart(2, "0")}</span>
+              <span className="lp-mono">{String(i + 1).padStart(2, "0")}</span>
               <h4>{p[0]}</h4>
               {p.slice(1).map((line) => (
                 <p key={line}>{line}</p>

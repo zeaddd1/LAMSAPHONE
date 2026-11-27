@@ -5,6 +5,7 @@ import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Thumbnail from "../thumbnail"
 import PreviewPrice from "./price"
+import { getHomeConfig } from "@lib/data/home-config"
 
 export default async function ProductPreview({
   product,
@@ -30,6 +31,13 @@ export default async function ProductPreview({
 
   // الشارة الوحيدة: ما كتبه صاحب المتجر في لوحة التحكم (مثل: عرض خاص، الأكثر طلباً)، بنفس الشكل في كل التصاميم
   const badge = String((product.metadata as any)?.badge || "").trim().slice(0, 24)
+
+  // في التصاميم الجديدة: بطاقة «خلية الجاليري» كما في ملفات التصميم (الكود يُحمَّل عند اختيارها فقط)
+  const { design } = await getHomeConfig()
+  if (design !== "classic") {
+    const { default: DesignCell } = await import("@modules/designs/design-cell")
+    return <DesignCell product={product} price={cheapestPrice} badge={badge} />
+  }
 
   return (
     <LocalizedClientLink href={`/products/${product.handle}`} className="group lp-card">

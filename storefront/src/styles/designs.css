@@ -1,19 +1,56 @@
 /*
- * تصاميم واجهة المتجر: يختار المدير واحداً من «واجهة المتجر» (html[data-design]).
- * classic = التصميم الحالي بلا أي تغيير. الألوان مطابقة لشعار لمسة فون (البرتقالي #FF6000 والكحلي #0F2A47).
- * CSS فقط: لا مكتبات، والحركة تتوقف لمن يفضّل تقليل الحركة.
+ * تصاميم الواجهة (تُختار من لوحة التحكم ← واجهة المتجر ← تصميم المتجر).
+ * «الحالي» (classic) لا يتأثر بأي قاعدة هنا عدا أيقونات التواصل (.lp-social).
+ * «جاليري سويسري» و«بوتيك» منقولان من ملفي التصميم (نفس الأقسام والمسافات والحدود والخطوط)، واللون المميز برتقالي الشعار.
+ * «لمسة سحرية» نهاري فاتح بحركة خفيفة (CSS transforms فقط، وتتوقف لمن يفضّل تقليل الحركة).
  */
 
-/* ---------- ألوان كل تصميم ---------- */
+/* ───────────── أيقونات التواصل (كل التصاميم) ───────────── */
+.lp-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.lp-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--d-line, #e5e7eb);
+  border-radius: var(--d-radius-sm, 999px);
+  color: var(--d-ink, #0f2a47);
+  background: var(--d-surface, #fff);
+  transition: color 0.15s, border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.lp-social a:hover,
+.lp-social a:focus-visible {
+  color: #ff6000;
+  border-color: #ff6000;
+  transform: translateY(-1px);
+}
+.lp-social-classic {
+  margin-top: 6px;
+}
+.lp-social-classic a {
+  border-radius: 999px;
+  color: #4b5563;
+}
+
+/* ───────────── الألوان لكل تصميم ───────────── */
 html[data-design="gallery"] {
   --d-bg: #f5f5f2;
   --d-surface: #ffffff;
   --d-alt: #ececE8;
   --d-ink: #0c0c0c;
-  --d-muted: #66665f;
+  --d-muted: #666660;
   --d-line: #deded9;
+  --d-strong: #0c0c0c;
   --d-accent: #ff6000;
-  --d-accent-ink: #ffffff;
+  --d-wa: #128c7e;
   --d-radius: 0px;
   --d-radius-sm: 2px;
 }
@@ -21,102 +58,386 @@ html[data-design="boutique"] {
   --d-bg: #f4f6f9;
   --d-surface: #ffffff;
   --d-alt: #eef2f6;
-  --d-ink: #0f2a47;
+  --d-ink: #0b1220;
   --d-muted: #5b667a;
   --d-line: #e2e8f0;
+  --d-strong: #0b1220;
   --d-accent: #ff6000;
-  --d-accent-ink: #ffffff;
-  --d-radius: 22px;
-  --d-radius-sm: 999px;
+  --d-wa: #16a34a;
+  --d-radius: 18px;
+  --d-radius-sm: 10px;
 }
 html[data-design="magic"] {
-  --d-bg: #0b1020;
-  --d-surface: #121a2e;
-  --d-alt: #1a2340;
-  --d-ink: #f4f6fb;
-  --d-muted: #a3acc4;
-  --d-line: #26304d;
+  --d-bg: #fff9f4;
+  --d-surface: #ffffff;
+  --d-alt: #fff0e4;
+  --d-ink: #1c140e;
+  --d-muted: #74655a;
+  --d-line: #f1e1d3;
+  --d-strong: #1c140e;
   --d-accent: #ff6000;
-  --d-accent-ink: #ffffff;
-  --d-radius: 18px;
+  --d-wa: #128c7e;
+  --d-radius: 20px;
   --d-radius-sm: 12px;
-  color-scheme: dark;
 }
 
-html[data-design="gallery"] body,
-html[data-design="boutique"] body,
-html[data-design="magic"] body {
+/* ───────────── أساس مشترك للتصاميم الثلاثة ───────────── */
+html[data-design]:not([data-design="classic"]) body {
   background: var(--d-bg);
   color: var(--d-ink);
+  font-family: var(--font-plex), var(--font-tajawal), -apple-system, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
-html[data-design="gallery"] body,
-html[data-design="boutique"] body {
-  font-family: var(--font-plex), var(--font-tajawal), system-ui, sans-serif;
+html[data-design]:not([data-design="classic"]) .lp-mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+html[data-design]:not([data-design="classic"]) .text-brand-navy,
+html[data-design]:not([data-design="classic"]) .lp-h2 {
+  color: var(--d-ink);
+}
+.lp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--d-accent, #ff6000);
+  display: inline-block;
 }
 
-/* ---------- هيكل الصفحة الرئيسية المشترك ---------- */
-.lp-home {
-  overflow-x: clip;
+/* الشريط العلوي */
+.lp-util {
+  border-bottom: 1px solid var(--d-line);
+  background: var(--d-surface);
+  padding: 0 32px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--d-muted);
 }
+.lp-util-meta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.lp-util-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lp-util-meta a:hover {
+  color: var(--d-ink);
+}
+.lp-curr {
+  display: flex;
+  height: 100%;
+  border-right: 1px solid var(--d-line);
+}
+.lp-curr-tab {
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--d-line);
+  color: var(--d-muted);
+  padding: 0 12px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.lp-curr-tab:hover {
+  color: var(--d-ink);
+}
+.lp-curr-tab.is-on {
+  background: var(--d-ink);
+  color: var(--d-bg);
+}
+
+/* الهيدر الثابت بثلاثة أعمدة */
+.lp-site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--d-surface);
+  border-bottom: 1px solid var(--d-line);
+  padding: 0 32px;
+  height: 68px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 32px;
+}
+.lp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.lp-brand-logo {
+  height: 40px;
+  width: auto;
+}
+.lp-wordmark {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.lp-wordmark strong {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.lp-wordmark span {
+  font-size: 10px;
+  color: var(--d-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.lp-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lp-nav-btn {
+  color: var(--d-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 6px 0;
+  position: relative;
+  transition: color 0.15s;
+  white-space: nowrap;
+}
+.lp-nav-btn:hover,
+.lp-nav-btn.is-on {
+  color: var(--d-ink);
+}
+.lp-nav-btn.is-on::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--d-accent);
+}
+.lp-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lp-tool {
+  background: transparent;
+  border: 1px solid var(--d-line);
+  color: var(--d-ink);
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--d-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.lp-tool:hover {
+  border-color: var(--d-ink);
+  background: var(--d-alt);
+}
+.lp-bag {
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--d-ink);
+  color: var(--d-bg);
+  padding: 1px 6px;
+  border-radius: var(--d-radius-sm);
+}
+.lp-menu-btn {
+  display: none;
+}
+
+/* شريط البحث النازل */
+.lp-search-strip {
+  display: none;
+  border-bottom: 1px solid var(--d-line);
+  background: var(--d-surface);
+  padding: 14px 32px;
+}
+.lp-search-strip.is-open {
+  display: block;
+}
+.lp-search-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1.5px solid var(--d-ink);
+  padding-bottom: 8px;
+}
+.lp-search-inner input,
+.lp-drawer-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--d-ink);
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+}
+.lp-close {
+  background: transparent;
+  border: 1px solid var(--d-line);
+  color: var(--d-ink);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--d-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.lp-close:hover {
+  border-color: var(--d-ink);
+}
+
+/* قائمة الجوال الجانبية */
+.lp-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(2px);
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.lp-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.lp-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 360px;
+  max-width: 88vw;
+  background: var(--d-surface);
+  border-left: 1px solid var(--d-line);
+  z-index: 101;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s;
+  display: flex;
+  flex-direction: column;
+}
+.lp-drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+}
+.lp-drawer-head {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--d-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+}
+.lp-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px;
+}
+.lp-drawer-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--d-line);
+  border-radius: var(--d-radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 18px;
+  background: var(--d-bg);
+}
+.lp-drawer-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--d-muted);
+  margin: 6px 0 8px;
+}
+.lp-drawer-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  border-top: 1px solid var(--d-line);
+}
+.lp-drawer-list a {
+  display: block;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--d-line);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.lp-drawer-list a:hover {
+  color: var(--d-accent);
+}
+.lp-drawer-foot {
+  border-top: 1px solid var(--d-line);
+  height: 48px;
+  display: flex;
+  justify-content: center;
+  background: var(--d-bg);
+}
+
+/* الواجهة غير المتماثلة */
 .lp-hero {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr;
-  background: var(--d-surface);
+  grid-template-columns: 1.15fr 0.85fr;
   border-bottom: 1px solid var(--d-line);
-}
-@media (min-width: 1024px) {
-  .lp-hero {
-    grid-template-columns: 1.15fr 0.85fr;
-  }
+  background: var(--d-surface);
 }
 .lp-hero-copy {
   position: relative;
   z-index: 1;
+  padding: 56px 48px 48px;
+  border-left: 1px solid var(--d-line);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 32px;
-  padding: 40px 20px 32px;
-}
-@media (min-width: 1024px) {
-  .lp-hero-copy {
-    padding: 56px 48px 44px;
-    border-inline-end: 1px solid var(--d-line);
-  }
+  gap: 36px;
 }
 .lp-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 18px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.03em;
   color: var(--d-muted);
-}
-.lp-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--d-accent);
-  display: inline-block;
+  letter-spacing: 0.04em;
+  margin-bottom: 20px;
 }
 .lp-h1 {
-  max-width: 600px;
-  margin-bottom: 16px;
-  font-size: clamp(28px, 4.2vw, 52px);
+  font-size: clamp(32px, 4.2vw, 54px);
   font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--d-ink);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  margin-bottom: 18px;
+  max-width: 560px;
 }
 .lp-lead {
-  max-width: 500px;
-  margin-bottom: 28px;
   font-size: 15.5px;
-  line-height: 1.7;
   color: var(--d-muted);
+  max-width: 480px;
+  line-height: 1.65;
+  margin-bottom: 30px;
 }
 .lp-cta {
   display: flex;
@@ -124,68 +445,57 @@ html[data-design="boutique"] body {
   gap: 10px;
 }
 .lp-btn {
+  padding: 13px 26px;
+  border-radius: var(--d-radius-sm);
+  font-size: 13.5px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 24px;
-  font-size: 14px;
-  font-weight: 600;
-  border: 1px solid transparent;
-  border-radius: var(--d-radius-sm);
-  transition: opacity 0.15s, background 0.15s, transform 0.15s;
+  gap: 10px;
+  transition: opacity 0.15s, background 0.15s;
 }
 .lp-btn-solid {
-  background: var(--d-accent);
-  border-color: var(--d-accent);
-  color: var(--d-accent-ink);
+  background: var(--d-ink);
+  color: var(--d-bg);
+  border: 1px solid var(--d-ink);
 }
 .lp-btn-solid:hover {
-  opacity: 0.88;
+  opacity: 0.86;
 }
 .lp-btn-ghost {
   background: transparent;
-  border-color: var(--d-line);
   color: var(--d-ink);
+  border: 1px solid var(--d-strong);
+  padding: 13px 24px;
 }
 .lp-btn-ghost:hover {
   background: var(--d-alt);
 }
-.lp-btn-wa {
-  background: transparent;
-  border-color: #128c7e;
-  color: #128c7e;
-  padding: 7px 14px;
-  font-size: 12.5px;
-}
 .lp-metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  padding-top: 20px;
+  grid-template-columns: repeat(3, 1fr);
   border-top: 1px solid var(--d-line);
+  padding-top: 22px;
+  gap: 16px;
 }
 .lp-metric small {
   display: block;
-  margin-bottom: 3px;
   font-size: 11px;
-  color: var(--d-accent);
-  font-variant-numeric: tabular-nums;
+  color: var(--d-muted);
+  margin-bottom: 3px;
 }
 .lp-metric strong {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
-  line-height: 1.4;
 }
 
-/* العرض الكبير للمنتج المميز (مبدّل CSS بلا JavaScript) */
+/* لوحة المنتج المميز ومبدّلها */
 .lp-stage {
   position: relative;
   z-index: 1;
+  background: var(--d-bg);
   display: flex;
   flex-direction: column;
-  background: var(--d-bg);
-  min-width: 0;
 }
 .lp-stage-radio {
   position: absolute;
@@ -194,85 +504,86 @@ html[data-design="boutique"] body {
 }
 .lp-stage-panels {
   flex: 1;
-  display: grid;
+  display: flex;
 }
 .lp-stage-panel {
-  grid-area: 1 / 1;
-  display: flex;
+  display: none;
+  flex: 1;
   flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 28px 20px;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.35s ease;
-}
-.lp-stage-media {
-  position: relative;
-  display: block;
-  width: min(72vw, 300px);
-  aspect-ratio: 1;
-}
-.lp-stage-info {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  text-align: center;
-}
-.lp-stage-info h3 {
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--d-ink);
-}
-.lp-stage-code {
-  font-size: 11px;
-  color: var(--d-muted);
-  font-variant-numeric: tabular-nums;
-}
-.lp-stage-badge {
-  padding: 2px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--d-accent-ink);
-  background: var(--d-accent);
-  border-radius: var(--d-radius-sm);
-}
-.lp-stage-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--d-line);
-  background: var(--d-surface);
-}
-.lp-stage-tab {
-  min-width: 0;
-  padding: 12px;
-  cursor: pointer;
-  color: var(--d-muted);
-  border-inline-start: 1px solid var(--d-line);
-  transition: background 0.15s, color 0.15s;
-}
-.lp-stage-tab:first-child {
-  border-inline-start: 0;
-}
-.lp-stage-tab span {
-  display: block;
-  font-size: 10px;
-  opacity: 0.75;
-}
-.lp-stage-tab strong {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 #lp-st-0:checked ~ .lp-stage-panels .lp-stage-panel-0,
 #lp-st-1:checked ~ .lp-stage-panels .lp-stage-panel-1,
 #lp-st-2:checked ~ .lp-stage-panels .lp-stage-panel-2 {
-  opacity: 1;
-  visibility: visible;
+  display: flex;
+}
+.lp-stage-top {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--d-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--d-muted);
+}
+.lp-stage-visual {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 24px;
+  gap: 18px;
+}
+.lp-stage-media {
+  position: relative;
+  display: block;
+  width: min(240px, 60vw);
+  aspect-ratio: 1;
+}
+.lp-stage-media img {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lp-stage-media:hover img {
+  transform: scale(1.04);
+}
+.lp-stage-info {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.lp-stage-info h3 {
+  font-size: 19px;
+  font-weight: 700;
+}
+.lp-stage-info p {
+  font-size: 12.5px;
+  color: var(--d-muted);
+  margin-bottom: 12px;
+}
+.lp-stage-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--d-line);
+  background: var(--d-surface);
+}
+.lp-stage-tab {
+  border-left: 1px solid var(--d-line);
+  padding: 14px 12px;
+  text-align: right;
+  color: var(--d-muted);
+  cursor: pointer;
+  min-width: 0;
+  transition: background 0.15s, color 0.15s;
+}
+.lp-stage-tab:last-child {
+  border-left: 0;
+}
+.lp-stage-tab:hover {
+  background: var(--d-alt);
+  color: var(--d-ink);
 }
 #lp-st-0:checked ~ .lp-stage-tabs .lp-stage-tab-0,
 #lp-st-1:checked ~ .lp-stage-tabs .lp-stage-tab-1,
@@ -280,156 +591,455 @@ html[data-design="boutique"] body {
   background: var(--d-ink);
   color: var(--d-bg);
 }
-#lp-st-0:focus-visible ~ .lp-stage-tabs .lp-stage-tab-0,
-#lp-st-1:focus-visible ~ .lp-stage-tabs .lp-stage-tab-1,
-#lp-st-2:focus-visible ~ .lp-stage-tabs .lp-stage-tab-2 {
+.lp-stage-radio:focus-visible ~ .lp-stage-tabs {
   outline: 2px solid var(--d-accent);
   outline-offset: -2px;
 }
+.lp-stage-tab span {
+  display: block;
+  font-size: 10px;
+  opacity: 0.7;
+  margin-bottom: 2px;
+}
+.lp-stage-tab strong {
+  font-size: 12px;
+  font-weight: 600;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
+/* زر صغير (عرض / واتساب) */
+.lp-action {
+  border: 1px solid var(--d-ink);
+  background: transparent;
+  color: var(--d-ink);
+  padding: 6px 12px;
+  border-radius: var(--d-radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.lp-action:hover {
+  background: var(--d-ink);
+  color: var(--d-bg);
+}
+.lp-action.is-wa {
+  border-color: var(--d-wa);
+  color: var(--d-wa);
+}
+.lp-action.is-wa:hover {
+  background: var(--d-wa);
+  color: #fff;
+}
+
+/* العروض المفعّلة */
 .lp-banners {
-  padding-top: 8px;
+  border-bottom: 1px solid var(--d-line);
+  background: var(--d-surface);
+}
+
+/* شريط الأقسام */
+.lp-catalog-bar {
+  padding: 18px 32px;
+  border-bottom: 1px solid var(--d-line);
+  background: var(--d-surface);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.lp-catalog-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.lp-catalog-title h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.lp-catalog-title span {
+  font-size: 12px;
+  color: var(--d-muted);
+}
+.lp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lp-pill {
+  border: 1px solid var(--d-line);
+  color: var(--d-muted);
+  padding: 7px 14px;
+  border-radius: var(--d-radius-sm);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: all 0.15s;
+}
+.lp-pill:hover {
+  border-color: var(--d-ink);
+  color: var(--d-ink);
+}
+.lp-pill.is-on {
+  background: var(--d-ink);
+  border-color: var(--d-ink);
+  color: var(--d-bg);
+}
+.lp-more {
+  display: flex;
+  justify-content: center;
+  padding: 28px 16px;
+  border-bottom: 1px solid var(--d-line);
+}
+
+/* شبكة المنتجات بخطوط رفيعة (الرئيسية والأقسام والبحث والمقترحات) */
+html[data-design="gallery"] .lp-grid,
+html[data-design="boutique"] .lp-grid,
+html[data-design="magic"] .lp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--d-line);
+  gap: 1px;
+  border-bottom: 1px solid var(--d-line);
+  counter-reset: lpc;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+html[data-design="gallery"] .lp-grid > li,
+html[data-design="boutique"] .lp-grid > li,
+html[data-design="magic"] .lp-grid > li {
+  display: flex;
+  counter-increment: lpc;
+  min-width: 0;
+}
+.lp-cell {
+  background: var(--d-surface);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+  transition: background 0.18s ease;
+}
+.lp-cell:hover {
+  background: var(--d-bg);
+}
+.lp-cell-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 4.2;
+  overflow: hidden;
+}
+.lp-cell-img {
+  object-fit: contain;
+  padding: 24px;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lp-cell:hover .lp-cell-img {
+  transform: scale(1.04);
+}
+.lp-cell-index {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 2;
+  font-size: 10.5px;
+  color: var(--d-muted);
+}
+.lp-cell-index::before {
+  content: counter(lpc, decimal-leading-zero);
+}
+.lp-cell-tags {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+.lp-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border: 1px solid var(--d-line);
+  background: var(--d-surface);
+  color: var(--d-ink);
+  border-radius: var(--d-radius-sm);
+}
+.lp-tag.is-accent {
+  border-color: var(--d-accent);
+  color: var(--d-accent);
+}
+.lp-cell-body {
+  padding: 16px 18px 18px;
+  border-top: 1px solid var(--d-line);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.lp-cell-brand {
+  font-size: 11px;
+  color: var(--d-muted);
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+}
+.lp-cell-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: 14px;
+}
+.lp-cell-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lp-price {
+  font-size: 15.5px;
+  font-weight: 700;
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.lp-price-old {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--d-muted);
+}
+.lp-price-ask {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--d-muted);
 }
 
 /* شريط المزايا */
 .lp-standards {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1px;
+  grid-template-columns: repeat(4, 1fr);
   background: var(--d-line);
-  border-block: 1px solid var(--d-line);
-}
-@media (min-width: 640px) {
-  .lp-standards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1024px) {
-  .lp-standards {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+  gap: 1px;
+  border-bottom: 1px solid var(--d-line);
 }
 .lp-standard {
-  padding: 26px 22px;
   background: var(--d-surface);
+  padding: 28px 24px;
 }
 .lp-standard span {
-  display: block;
-  margin-bottom: 10px;
   font-size: 11px;
-  font-weight: 600;
   color: var(--d-accent);
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: block;
 }
 .lp-standard h4 {
-  margin-bottom: 6px;
   font-size: 15px;
   font-weight: 700;
+  margin-bottom: 6px;
 }
 .lp-standard p {
+  font-size: 12.5px;
+  color: var(--d-muted);
+  line-height: 1.6;
+}
+
+/* الفوتر بأربعة أعمدة */
+.lp-site-footer {
+  background: var(--d-surface);
+  padding: 48px 32px 28px;
+  border-top: 1px solid var(--d-line);
+}
+.lp-footer-top {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 32px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--d-line);
+}
+.lp-footer-col h5 {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--d-ink);
+  margin-bottom: 14px;
+}
+.lp-footer-col ul:not(.lp-social) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   font-size: 13px;
-  line-height: 1.65;
+  color: var(--d-muted);
+}
+.lp-footer-col ul:not(.lp-social) a:hover {
+  color: var(--d-ink);
+}
+.lp-footer-brand p {
+  font-size: 13px;
+  color: var(--d-muted);
+  max-width: 300px;
+  margin-bottom: 14px;
+}
+.lp-footer-contact {
+  font-size: 12.5px;
+  color: var(--d-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lp-footer-contact a {
+  width: fit-content;
+}
+.lp-footer-bottom {
+  padding-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
   color: var(--d-muted);
 }
 
-/* ---------- عناصر مشتركة في كل الصفحات ---------- */
-html[data-design="gallery"] .lp-header,
-html[data-design="gallery"] .lp-header-sub,
-html[data-design="boutique"] .lp-header-sub {
-  background: var(--d-surface);
-  border-color: var(--d-line);
+/* ───────────── بوتيك (كما في الملف index.html) ───────────── */
+html[data-design="boutique"] .lp-util {
+  background: #0b1220;
+  color: #94a3b8;
+  border-bottom: 0;
 }
-html[data-design] .lp-h2 {
-  color: var(--d-ink, inherit);
+html[data-design="boutique"] .lp-curr {
+  border-right-color: #1e293b;
 }
-html[data-design="gallery"] .lp-footer,
-html[data-design="boutique"] .lp-footer {
-  background: var(--d-surface);
-  border-color: var(--d-line);
+html[data-design="boutique"] .lp-curr-tab {
+  border-left-color: #1e293b;
+  color: #94a3b8;
 }
-
-/* ================= 1) جاليري سويسري ================= */
-html[data-design="gallery"] .lp-grid {
-  gap: 1px;
-  padding: 0;
-  background: var(--d-line);
-  border: 1px solid var(--d-line);
-}
-html[data-design="gallery"] .lp-grid > li {
-  background: var(--d-surface);
-  padding: 14px 14px 18px;
-  transition: background 0.18s;
-}
-html[data-design="gallery"] .lp-grid > li:hover {
-  background: var(--d-bg);
-}
-html[data-design="gallery"] .lp-card .shadow-elevation-card-rest {
-  box-shadow: none;
-  border-radius: 0;
-}
-html[data-design="gallery"] .lp-card img {
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-html[data-design="gallery"] .lp-card:hover img {
-  transform: scale(1.04);
-}
-html[data-design="gallery"] .lp-h2 {
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  border-bottom: 1.5px solid var(--d-ink);
-  padding-bottom: 10px;
-}
-
-/* ================= 2) بوتيك ================= */
-html[data-design="boutique"] .lp-header {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  border-color: transparent;
-  box-shadow: 0 4px 24px rgba(15, 42, 71, 0.06);
-}
-html[data-design="boutique"] .lp-hero {
-  max-width: 1320px;
-  margin: 20px auto 0;
-  padding: 0 14px;
-  gap: 18px;
-  background: transparent;
-  border: 0;
-}
-@media (min-width: 1024px) {
-  html[data-design="boutique"] .lp-hero {
-    grid-template-columns: 1fr;
-    padding: 0 28px;
-  }
-}
-html[data-design="boutique"] .lp-hero-copy {
-  align-items: center;
-  text-align: center;
-  border: 0;
-  border-radius: 26px;
-  color: #f8fafc;
-  background: radial-gradient(120% 140% at 85% 0%, rgba(255, 96, 0, 0.32) 0%, transparent 45%), linear-gradient(135deg, #0f2a47 0%, #16365c 100%);
-  box-shadow: 0 24px 50px rgba(15, 42, 71, 0.18);
-}
-html[data-design="boutique"] .lp-hero-copy .lp-h1 {
+html[data-design="boutique"] .lp-curr-tab.is-on {
+  background: var(--d-accent);
   color: #fff;
-  margin-inline: auto;
 }
-html[data-design="boutique"] .lp-hero-copy .lp-lead {
-  color: #c7d2e3;
-  margin-inline: auto;
+html[data-design="boutique"] .lp-util-meta a:hover {
+  color: #fff;
 }
-html[data-design="boutique"] .lp-eyebrow {
-  padding: 6px 14px;
-  color: #dbe4f0;
-  background: rgba(255, 255, 255, 0.08);
+html[data-design="boutique"] .lp-drawer-foot .lp-curr-tab {
+  border-left-color: var(--d-line);
+  color: var(--d-muted);
+}
+html[data-design="boutique"] .lp-drawer-foot .lp-curr-tab.is-on {
+  color: #fff;
+}
+html[data-design="boutique"] .lp-site-header {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  height: 74px;
+  box-shadow: 0 4px 24px rgba(11, 18, 32, 0.04);
+}
+html[data-design="boutique"] .lp-nav {
+  background: var(--d-alt);
+  padding: 4px 6px;
+  border-radius: 999px;
+  gap: 4px;
+  justify-self: center;
+}
+html[data-design="boutique"] .lp-nav-btn {
+  display: inline-block;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+html[data-design="boutique"] .lp-nav-btn.is-on {
+  background: var(--d-surface);
+  color: var(--d-ink);
+  box-shadow: 0 2px 8px rgba(11, 18, 32, 0.08);
+}
+html[data-design="boutique"] .lp-nav-btn.is-on::after {
+  display: none;
+}
+html[data-design="boutique"] .lp-tool {
+  border-radius: 999px;
+  padding: 0 15px;
+}
+html[data-design="boutique"] .lp-bag {
+  background: var(--d-accent);
+  color: #fff;
   border-radius: 999px;
 }
-html[data-design="boutique"] .lp-cta {
+html[data-design="boutique"] .lp-search-inner {
+  border: 1px solid var(--d-line);
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: var(--d-bg);
+}
+html[data-design="boutique"] .lp-drawer {
+  border-radius: 22px 0 0 22px;
+}
+html[data-design="boutique"] .lp-drawer-search {
+  border-radius: 999px;
+}
+
+html[data-design="boutique"] .lp-hero {
+  grid-template-columns: 1fr;
+  background: transparent;
+  border-bottom: 0;
+  max-width: 1320px;
+  margin: 28px auto 0;
+  padding: 0 28px;
+  gap: 20px;
+}
+html[data-design="boutique"] .lp-hero-copy {
+  background: linear-gradient(135deg, #0b1220 0%, #152238 100%);
+  color: #f8fafc;
+  border: 0;
+  border-radius: 26px;
+  padding: 52px 48px 44px;
+  text-align: center;
+  align-items: center;
+  box-shadow: 0 24px 50px rgba(11, 18, 32, 0.14);
+}
+html[data-design="boutique"] .lp-hero-copy .lp-eyebrow {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+html[data-design="boutique"] .lp-hero-copy .lp-h1 {
+  max-width: 720px;
+  margin-inline: auto;
+  color: #fff;
+}
+html[data-design="boutique"] .lp-hero-copy .lp-lead {
+  max-width: 580px;
+  margin-inline: auto;
+  color: #94a3b8;
+}
+html[data-design="boutique"] .lp-hero-copy .lp-cta {
   justify-content: center;
 }
-html[data-design="boutique"] .lp-hero-copy .lp-btn-ghost {
+html[data-design="boutique"] .lp-hero-copy .lp-btn-solid {
+  background: var(--d-accent);
+  border-color: var(--d-accent);
   color: #fff;
-  border-color: rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 13px 28px;
+}
+html[data-design="boutique"] .lp-hero-copy .lp-btn-ghost {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  border-radius: 999px;
 }
 html[data-design="boutique"] .lp-hero-copy .lp-btn-ghost:hover {
   background: rgba(255, 255, 255, 0.08);
@@ -437,38 +1047,46 @@ html[data-design="boutique"] .lp-hero-copy .lp-btn-ghost:hover {
 html[data-design="boutique"] .lp-metrics {
   width: 100%;
   max-width: 760px;
-  border-color: rgba(255, 255, 255, 0.14);
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+html[data-design="boutique"] .lp-metric small {
+  color: #94a3b8;
 }
 html[data-design="boutique"] .lp-metric strong {
   color: #fff;
 }
 html[data-design="boutique"] .lp-stage {
-  overflow: hidden;
   background: var(--d-surface);
   border: 1px solid var(--d-line);
   border-radius: 24px;
-  box-shadow: 0 12px 30px rgba(15, 42, 71, 0.06);
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(11, 18, 32, 0.05);
 }
-@media (min-width: 768px) {
-  html[data-design="boutique"] .lp-stage-panel {
-    flex-direction: row;
-    justify-content: center;
-    gap: 40px;
-  }
-  html[data-design="boutique"] .lp-stage-info {
-    align-items: flex-start;
-    text-align: start;
-    max-width: 380px;
-  }
+html[data-design="boutique"] .lp-stage-top {
+  display: none;
+}
+html[data-design="boutique"] .lp-stage-visual {
+  flex-direction: row;
+  justify-content: space-around;
+  padding: 28px 36px;
+}
+html[data-design="boutique"] .lp-stage-media {
+  width: min(220px, 50vw);
+}
+html[data-design="boutique"] .lp-stage-info {
+  text-align: right;
+  align-items: flex-start;
+  max-width: 380px;
 }
 html[data-design="boutique"] .lp-stage-tabs {
-  gap: 10px;
   padding: 10px;
+  gap: 10px;
   background: var(--d-alt);
 }
 html[data-design="boutique"] .lp-stage-tab {
   border: 1px solid transparent;
   border-radius: 14px;
+  padding: 12px 16px;
 }
 html[data-design="boutique"] #lp-st-0:checked ~ .lp-stage-tabs .lp-stage-tab-0,
 html[data-design="boutique"] #lp-st-1:checked ~ .lp-stage-tabs .lp-stage-tab-1,
@@ -476,311 +1094,614 @@ html[data-design="boutique"] #lp-st-2:checked ~ .lp-stage-tabs .lp-stage-tab-2 {
   background: var(--d-surface);
   color: var(--d-ink);
   border-color: var(--d-line);
-  box-shadow: 0 4px 12px rgba(15, 42, 71, 0.08);
+  box-shadow: 0 4px 12px rgba(11, 18, 32, 0.06);
+}
+html[data-design="boutique"] .lp-action {
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: var(--d-ink);
+  color: #fff;
+}
+html[data-design="boutique"] .lp-action.is-wa {
+  background: rgba(22, 163, 74, 0.1);
+  border-color: transparent;
+  color: #15803d;
+}
+html[data-design="boutique"] .lp-action.is-wa:hover {
+  background: #16a34a;
+  color: #fff;
+}
+html[data-design="boutique"] .lp-banners {
+  max-width: 1320px;
+  margin: 20px auto 0;
+  padding: 0 28px;
+  background: transparent;
+  border: 0;
+}
+html[data-design="boutique"] .lp-catalog {
+  max-width: 1320px;
+  margin: 28px auto 0;
+  padding: 0 28px;
+}
+html[data-design="boutique"] .lp-catalog-bar {
+  background: transparent;
+  border-bottom: 0;
+  padding: 12px 0 20px;
+}
+html[data-design="boutique"] .lp-pill {
+  border-radius: 999px;
+  background: var(--d-surface);
+  padding: 8px 18px;
+}
+html[data-design="boutique"] .lp-pill.is-on {
+  background: var(--d-accent);
+  border-color: var(--d-accent);
+  color: #fff;
 }
 html[data-design="boutique"] .lp-grid {
-  column-gap: 18px;
-  row-gap: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: transparent;
+  gap: 22px;
+  border-bottom: 0;
+  margin-bottom: 44px;
 }
-html[data-design="boutique"] .lp-grid > li {
-  padding: 12px;
-  background: var(--d-surface);
+html[data-design="boutique"] .lp-cell {
   border: 1px solid var(--d-line);
-  border-radius: var(--d-radius);
-  box-shadow: 0 6px 20px rgba(15, 42, 71, 0.04);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(11, 18, 32, 0.04);
+  padding: 14px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
-html[data-design="boutique"] .lp-grid > li:hover {
+html[data-design="boutique"] .lp-cell:hover {
+  background: var(--d-surface);
   transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(11, 18, 32, 0.1);
   border-color: #cbd5e1;
-  box-shadow: 0 20px 40px rgba(15, 42, 71, 0.1);
 }
-html[data-design="boutique"] .lp-card .shadow-elevation-card-rest {
-  box-shadow: none;
-  border-radius: 16px;
+html[data-design="boutique"] .lp-cell-media {
   background: var(--d-alt);
+  border-radius: 16px;
+  aspect-ratio: 4 / 3.6;
+}
+html[data-design="boutique"] .lp-cell-index {
+  display: none;
+}
+html[data-design="boutique"] .lp-tag {
+  border-radius: 999px;
+  border: 0;
+  padding: 4px 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+html[data-design="boutique"] .lp-tag.is-accent {
+  background: var(--d-accent);
+  color: #fff;
+}
+html[data-design="boutique"] .lp-cell-body {
+  border-top: 0;
+  padding: 16px 6px 6px;
+}
+html[data-design="boutique"] .lp-cell-title {
+  font-size: 16px;
+}
+html[data-design="boutique"] .lp-more {
+  border: 0;
+  padding-top: 0;
 }
 html[data-design="boutique"] .lp-standards {
   max-width: 1320px;
-  margin: 28px auto 40px;
-  padding: 0 14px;
-  gap: 16px;
+  margin: 0 auto 44px;
+  padding: 0 28px;
   background: transparent;
-  border: 0;
+  gap: 18px;
+  border-bottom: 0;
 }
 html[data-design="boutique"] .lp-standard {
   border: 1px solid var(--d-line);
   border-radius: 20px;
-  box-shadow: 0 4px 14px rgba(15, 42, 71, 0.03);
+  box-shadow: 0 4px 14px rgba(11, 18, 32, 0.03);
+}
+html[data-design="boutique"] .lp-site-footer {
+  border-top: 1px solid var(--d-line);
+}
+html[data-design="boutique"] .lp-social a {
+  border-radius: 999px;
 }
 
-/* ================= 3) لمسة سحرية (تفاعلي داكن) ================= */
-/* ألوان ثابتة في المكوّنات الحالية تصير داكنة */
-html[data-design="magic"] .bg-white,
-html[data-design="magic"] .bg-gray-50,
-html[data-design="magic"] .bg-ui-bg-base {
-  background-color: var(--d-surface) !important;
+/* ───────────── لمسة سحرية (نهاري فاتح وتفاعلي) ───────────── */
+html[data-design="magic"] .lp-util {
+  background: linear-gradient(90deg, #ff6000, #ff8a3d);
+  color: rgba(255, 255, 255, 0.92);
+  border-bottom: 0;
 }
-html[data-design="magic"] .text-brand-navy,
-html[data-design="magic"] .text-black,
-html[data-design="magic"] .text-ui-fg-base {
-  color: var(--d-ink) !important;
-}
-html[data-design="magic"] .text-gray-600,
-html[data-design="magic"] .text-gray-500,
-html[data-design="magic"] .text-ui-fg-subtle,
-html[data-design="magic"] .text-ui-fg-muted {
-  color: var(--d-muted) !important;
-}
-html[data-design="magic"] .border-gray-100,
-html[data-design="magic"] .border-gray-200,
-html[data-design="magic"] .border-gray-300,
-html[data-design="magic"] .border-ui-border-base {
-  border-color: var(--d-line) !important;
-}
-html[data-design="magic"] input,
-html[data-design="magic"] select,
-html[data-design="magic"] textarea {
-  background-color: var(--d-alt);
-  color: var(--d-ink);
-  border-color: var(--d-line);
-}
-html[data-design="magic"] .lp-header {
-  background: rgba(11, 16, 32, 0.72) !important;
-  backdrop-filter: saturate(1.5) blur(16px);
-  -webkit-backdrop-filter: saturate(1.5) blur(16px);
-  border-color: transparent !important;
-  box-shadow: 0 1px 0 rgba(255, 96, 0, 0.25), 0 10px 30px rgba(0, 0, 0, 0.3);
-}
-html[data-design="magic"] .lp-header img,
-html[data-design="magic"] .lp-footer img {
-  /* الشعار نفسه لا يتغير: خلفية فاتحة صغيرة خلفه حتى يبقى واضحاً */
+html[data-design="magic"] .lp-util .lp-dot {
   background: #fff;
-  border-radius: 10px;
-  padding: 2px 6px;
 }
-html[data-design="magic"] .lp-footer {
-  background: #080c18 !important;
-  border-color: var(--d-line) !important;
+html[data-design="magic"] .lp-util-meta a:hover {
+  color: #fff;
 }
+html[data-design="magic"] .lp-curr {
+  border-right-color: rgba(255, 255, 255, 0.25);
+}
+html[data-design="magic"] .lp-curr-tab {
+  border-left-color: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.85);
+}
+html[data-design="magic"] .lp-curr-tab.is-on {
+  background: #fff;
+  color: #ff6000;
+}
+html[data-design="magic"] .lp-drawer-foot .lp-curr-tab {
+  color: var(--d-muted);
+  border-left-color: var(--d-line);
+}
+html[data-design="magic"] .lp-drawer-foot .lp-curr-tab.is-on {
+  background: var(--d-accent);
+  color: #fff;
+}
+html[data-design="magic"] .lp-site-header {
+  top: 10px;
+  margin: 10px 16px 0;
+  border: 1px solid var(--d-line);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 12px 34px -14px rgba(255, 96, 0, 0.35);
+}
+html[data-design="magic"] .lp-nav-btn {
+  transition: color 0.2s, transform 0.2s;
+}
+html[data-design="magic"] .lp-nav-btn:hover {
+  color: var(--d-accent);
+  transform: translateY(-1px);
+}
+html[data-design="magic"] .lp-nav-btn.is-on {
+  color: var(--d-accent);
+}
+html[data-design="magic"] .lp-nav-btn.is-on::after {
+  left: 50%;
+  right: auto;
+  width: 6px;
+  height: 6px;
+  bottom: -8px;
+  border-radius: 50%;
+  translate: -50% 0;
+  box-shadow: 0 0 10px 2px rgba(255, 96, 0, 0.5);
+}
+html[data-design="magic"] .lp-tool {
+  border-radius: 14px;
+}
+html[data-design="magic"] .lp-tool:hover {
+  border-color: var(--d-accent);
+  background: var(--d-alt);
+  color: var(--d-accent);
+}
+html[data-design="magic"] .lp-bag {
+  background: linear-gradient(135deg, #ff6000, #ff9a52);
+  color: #fff;
+  border-radius: 999px;
+}
+html[data-design="magic"] .lp-search-strip {
+  margin: 8px 16px 0;
+  border: 1px solid var(--d-line);
+  border-radius: 18px;
+}
+html[data-design="magic"] .lp-search-inner {
+  border-bottom-color: var(--d-accent);
+}
+html[data-design="magic"] .lp-drawer {
+  border-radius: 26px 0 0 26px;
+  box-shadow: -20px 0 50px -20px rgba(255, 96, 0, 0.35);
+}
+
 html[data-design="magic"] .lp-hero {
   overflow: hidden;
   isolation: isolate;
-  background: radial-gradient(120% 90% at 100% 0%, #1b2547 0%, var(--d-bg) 55%);
-  border-color: var(--d-line);
+  margin: 18px 16px 0;
+  border: 1px solid var(--d-line);
+  border-radius: 28px;
+  background: radial-gradient(120% 90% at 100% 0%, #fff1e4 0%, #fffaf6 55%, #ffffff 100%);
 }
 html[data-design="magic"] .lp-hero-copy {
-  border-color: rgba(255, 255, 255, 0.06);
+  border-left-color: var(--d-line);
 }
-html[data-design="magic"] .lp-stage,
-html[data-design="magic"] .lp-stage-tabs {
+html[data-design="magic"] .lp-eyebrow {
+  background: #fff;
+  border: 1px solid var(--d-line);
+  border-radius: 999px;
+  padding: 6px 14px;
+  color: var(--d-accent);
+  box-shadow: 0 6px 18px -10px rgba(255, 96, 0, 0.5);
+}
+html[data-design="magic"] .lp-h1 {
+  background: linear-gradient(100deg, #1c140e 45%, #ff6000 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-design="magic"] .lp-btn {
+  border-radius: 14px;
+}
+html[data-design="magic"] .lp-btn-solid {
+  background: linear-gradient(135deg, #ff6000, #ff8a3d);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 14px 30px -12px rgba(255, 96, 0, 0.7);
+}
+html[data-design="magic"] .lp-btn-solid:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+html[data-design="magic"] .lp-btn-ghost {
+  border-color: var(--d-line);
+  background: #fff;
+}
+html[data-design="magic"] .lp-metrics {
+  border-top-color: var(--d-line);
+}
+html[data-design="magic"] .lp-metric small {
+  color: var(--d-accent);
+}
+html[data-design="magic"] .lp-stage {
   background: transparent;
 }
-html[data-design="magic"] .lp-stage-tabs {
-  border-color: rgba(255, 255, 255, 0.08);
+html[data-design="magic"] .lp-stage-top {
+  border-bottom-color: var(--d-line);
 }
-html[data-design="magic"] .lp-stage-tab {
-  border-color: rgba(255, 255, 255, 0.08);
+html[data-design="magic"] .lp-stage-media {
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 30px 60px -30px rgba(255, 96, 0, 0.55);
+  animation: lp-float 6s ease-in-out infinite;
+}
+html[data-design="magic"] .lp-stage-media img {
+  padding: 14px;
+}
+html[data-design="magic"] .lp-stage-tabs {
+  background: rgba(255, 255, 255, 0.7);
+  border-top-color: var(--d-line);
 }
 html[data-design="magic"] #lp-st-0:checked ~ .lp-stage-tabs .lp-stage-tab-0,
 html[data-design="magic"] #lp-st-1:checked ~ .lp-stage-tabs .lp-stage-tab-1,
 html[data-design="magic"] #lp-st-2:checked ~ .lp-stage-tabs .lp-stage-tab-2 {
-  background: linear-gradient(135deg, rgba(255, 96, 0, 0.9), #ff8a3d);
+  background: linear-gradient(135deg, #ff6000, #ff8a3d);
   color: #fff;
 }
-html[data-design="magic"] .lp-h1 {
-  background: linear-gradient(100deg, #ffffff 0%, #ffd2b3 35%, #ff8a3d 50%, #ffd2b3 65%, #ffffff 100%);
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: lp-shimmer 7s ease-in-out infinite;
+html[data-design="magic"] .lp-action {
+  border-radius: 999px;
+  border-color: var(--d-accent);
+  color: var(--d-accent);
 }
-html[data-design="magic"] .lp-btn-solid {
-  box-shadow: 0 0 0 1px rgba(255, 96, 0, 0.6), 0 10px 30px -6px rgba(255, 96, 0, 0.7);
+html[data-design="magic"] .lp-action:hover {
+  background: var(--d-accent);
+  color: #fff;
 }
-html[data-design="magic"] .lp-btn-solid:hover {
-  transform: translateY(-2px);
-  opacity: 1;
+html[data-design="magic"] .lp-action.is-wa {
+  border-color: var(--d-wa);
+  color: var(--d-wa);
 }
-html[data-design="magic"] .lp-btn-ghost {
-  border-color: rgba(255, 255, 255, 0.16);
+html[data-design="magic"] .lp-action.is-wa:hover {
+  background: var(--d-wa);
+  color: #fff;
 }
-html[data-design="magic"] .lp-btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.06);
-}
-html[data-design="magic"] .lp-stage-media {
-  filter: drop-shadow(0 25px 45px rgba(255, 96, 0, 0.28));
-  animation: lp-float 6s ease-in-out infinite;
-}
-/* الإضاءة المتحركة خلف العنوان */
+/* إضاءة ناعمة متحركة خلف الواجهة */
 .lp-aurora {
   position: absolute;
-  inset: -20%;
+  inset: 0;
   z-index: 0;
   pointer-events: none;
-  filter: blur(60px);
-  opacity: 0.75;
 }
 .lp-aurora i {
   position: absolute;
-  width: 42vmax;
-  height: 42vmax;
+  width: 46vmax;
+  height: 46vmax;
   border-radius: 50%;
-  mix-blend-mode: screen;
-  will-change: transform;
+  filter: blur(70px);
+  opacity: 0.32;
+  animation: lp-drift 18s ease-in-out infinite alternate;
 }
 .lp-aurora i:nth-child(1) {
-  top: 0;
-  right: 5%;
-  background: radial-gradient(circle, rgba(255, 96, 0, 0.55), transparent 65%);
-  animation: lp-drift-a 16s ease-in-out infinite alternate;
+  background: #ff8a3d;
+  top: -22vmax;
+  right: -12vmax;
 }
 .lp-aurora i:nth-child(2) {
-  bottom: 0;
-  left: 0;
-  background: radial-gradient(circle, rgba(52, 104, 255, 0.35), transparent 65%);
-  animation: lp-drift-b 19s ease-in-out infinite alternate;
+  background: #ffc59a;
+  bottom: -26vmax;
+  left: -10vmax;
+  animation-delay: -6s;
 }
 .lp-aurora i:nth-child(3) {
-  top: 30%;
+  background: #ffd7e4;
+  top: 10%;
   left: 35%;
   width: 26vmax;
   height: 26vmax;
-  background: radial-gradient(circle, rgba(255, 176, 90, 0.35), transparent 65%);
-  animation: lp-drift-a 13s ease-in-out infinite alternate-reverse;
+  opacity: 0.4;
+  animation-delay: -12s;
 }
-/* البطاقات: ميلان وتوهج يتبع المؤشر (القيم من magic-fx) */
-html[data-design="magic"] .lp-grid {
-  column-gap: 16px;
-  row-gap: 18px;
-}
-html[data-design="magic"] .lp-grid > li {
-  perspective: 900px;
-}
-html[data-design="magic"] .lp-card {
-  position: relative;
-  display: block;
-  padding: 10px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)), var(--d-surface);
+html[data-design="magic"] .lp-banners {
+  margin: 18px 16px 0;
   border: 1px solid var(--d-line);
-  border-radius: var(--d-radius);
-  transform: rotateX(var(--lp-rx, 0deg)) rotateY(var(--lp-ry, 0deg));
-  transform-style: preserve-3d;
-  transition: transform 0.25s ease, box-shadow 0.3s ease, border-color 0.3s ease, opacity 0.6s ease, translate 0.6s ease;
+  border-radius: 24px;
+  overflow: hidden;
 }
-html[data-design="magic"] .lp-card::after {
+html[data-design="magic"] .lp-catalog {
+  margin: 18px 16px 0;
+}
+html[data-design="magic"] .lp-catalog-bar {
+  background: transparent;
+  border-bottom: 0;
+  padding: 18px 8px;
+}
+html[data-design="magic"] .lp-pill {
+  border-radius: 999px;
+  background: #fff;
+}
+html[data-design="magic"] .lp-pill:hover {
+  border-color: var(--d-accent);
+  color: var(--d-accent);
+}
+html[data-design="magic"] .lp-pill.is-on {
+  background: linear-gradient(135deg, #ff6000, #ff8a3d);
+  border-color: transparent;
+  color: #fff;
+}
+html[data-design="magic"] .lp-grid {
+  background: transparent;
+  gap: 18px;
+  border-bottom: 0;
+  perspective: 1100px;
+}
+html[data-design="magic"] .lp-cell {
+  border: 1px solid var(--d-line);
+  border-radius: 22px;
+  overflow: hidden;
+  transform: rotateX(var(--lp-rx, 0deg)) rotateY(var(--lp-ry, 0deg));
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  box-shadow: 0 10px 26px -18px rgba(28, 20, 14, 0.25);
+}
+html[data-design="magic"] .lp-cell::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
+  background: radial-gradient(260px circle at var(--lp-gx, 50%) var(--lp-gy, 0%), rgba(255, 96, 0, 0.14), transparent 60%);
   opacity: 0;
-  background: radial-gradient(380px circle at var(--lp-gx, 50%) var(--lp-gy, 50%), rgba(255, 96, 0, 0.22), transparent 45%);
-  transition: opacity 0.3s ease;
+  transition: opacity 0.25s ease;
 }
-html[data-design="magic"] .lp-card:hover {
-  border-color: rgba(255, 96, 0, 0.55);
-  box-shadow: 0 0 0 1px rgba(255, 96, 0, 0.25), 0 24px 50px -12px rgba(255, 96, 0, 0.45);
+html[data-design="magic"] .lp-cell:hover {
+  background: #fff;
+  border-color: rgba(255, 96, 0, 0.45);
+  box-shadow: 0 26px 50px -24px rgba(255, 96, 0, 0.45);
 }
-html[data-design="magic"] .lp-card:hover::after {
+html[data-design="magic"] .lp-cell:hover::after {
   opacity: 1;
 }
-html[data-design="magic"] .lp-card .shadow-elevation-card-rest {
-  background: #fff;
-  box-shadow: none;
-  border-radius: 12px;
+html[data-design="magic"] .lp-cell-body {
+  border-top-color: var(--d-line);
+}
+html[data-design="magic"] .lp-cell-index {
+  color: var(--d-accent);
+}
+html[data-design="magic"] .lp-tag.is-accent {
+  background: linear-gradient(135deg, #ff6000, #ff8a3d);
+  color: #fff;
+  border-color: transparent;
+  border-radius: 999px;
+}
+html[data-design="magic"] .lp-more {
+  border: 0;
 }
 html[data-design="magic"] .lp-standards {
-  gap: 14px;
-  padding: 0 14px 40px;
+  margin: 24px 16px;
   background: transparent;
+  gap: 14px;
   border: 0;
 }
 html[data-design="magic"] .lp-standard {
+  position: relative;
   border: 1px solid var(--d-line);
-  border-radius: var(--d-radius);
-  background: linear-gradient(160deg, rgba(255, 96, 0, 0.08), transparent 45%), var(--d-surface);
+  border-radius: 22px;
+  overflow: hidden;
 }
-/* الظهور التدريجي (تضيف magic-fx الأصناف؛ بدون JavaScript يبقى كل شيء ظاهراً) */
+html[data-design="magic"] .lp-standard::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, #ff6000, #ffb27a);
+}
+html[data-design="magic"] .lp-site-footer {
+  margin-top: 24px;
+  background: linear-gradient(180deg, #fff3e8 0%, #fff9f4 100%);
+  border-top: 0;
+  border-radius: 32px 32px 0 0;
+}
+html[data-design="magic"] .lp-social a {
+  border-radius: 14px;
+}
+html[data-design="magic"] .lp-social a:hover {
+  background: var(--d-accent);
+  color: #fff;
+}
+/* ظهور تدريجي (تضيفه مؤثرات لمسة سحرية فقط) */
 html[data-design="magic"] .lp-pre {
   opacity: 0;
   translate: 0 18px;
+  transition: opacity 0.6s ease var(--lp-delay, 0ms), translate 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--lp-delay, 0ms);
 }
 html[data-design="magic"] .lp-pre.lp-in {
   opacity: 1;
-  translate: 0 0;
-  transition-delay: var(--lp-delay, 0ms);
+  translate: none;
 }
-html[data-design="magic"] .lp-reveal.lp-pre {
-  transition: opacity 0.7s ease, translate 0.7s ease;
-}
-
-@keyframes lp-shimmer {
-  0%,
-  100% {
-    background-position: 100% 0;
-  }
-  50% {
-    background-position: 0% 0;
+@keyframes lp-drift {
+  to {
+    transform: translate3d(-6vmax, 5vmax, 0) scale(1.12);
   }
 }
 @keyframes lp-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
   50% {
-    transform: translateY(-10px);
-  }
-}
-@keyframes lp-drift-a {
-  to {
-    transform: translate(-12%, 10%) scale(1.15);
-  }
-}
-@keyframes lp-drift-b {
-  to {
-    transform: translate(14%, -8%) scale(0.9);
+    transform: translateY(-8px);
   }
 }
 
-/* تقليل الحركة: كل شيء ثابت وظاهر */
-@media (prefers-reduced-motion: reduce) {
-  html[data-design="magic"] .lp-h1,
-  html[data-design="magic"] .lp-stage-media,
-  .lp-aurora i {
-    animation: none !important;
+/* ───────────── الجوال والشاشات المتوسطة ───────────── */
+@media (max-width: 1024px) {
+  .lp-nav {
+    display: none;
   }
-  html[data-design="magic"] .lp-card {
-    transform: none !important;
+  .lp-site-header {
+    grid-template-columns: 1fr auto;
+  }
+  .lp-menu-btn {
+    display: inline-flex;
+  }
+  .lp-hero,
+  html[data-design="boutique"] .lp-hero {
+    grid-template-columns: 1fr;
+  }
+  .lp-hero-copy {
+    border-left: 0;
+    border-bottom: 1px solid var(--d-line);
+    padding: 36px 24px;
+  }
+  html[data-design="gallery"] .lp-grid,
+  html[data-design="boutique"] .lp-grid,
+  html[data-design="magic"] .lp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lp-standards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .lp-footer-top {
+    grid-template-columns: 1fr 1fr;
+  }
+  html[data-design="boutique"] .lp-stage-visual {
+    flex-direction: column;
+    text-align: center;
+  }
+  html[data-design="boutique"] .lp-stage-info {
+    text-align: center;
+    align-items: center;
+  }
+}
+@media (max-width: 640px) {
+  .lp-util {
+    padding: 0 14px;
+  }
+  .lp-util-meta {
+    display: none;
+  }
+  .lp-util .lp-curr {
+    margin-inline-start: auto;
+  }
+  .lp-site-header {
+    padding: 0 14px;
+    gap: 10px;
+  }
+  .lp-tool-label,
+  .lp-wordmark span {
+    display: none;
+  }
+  .lp-brand-logo {
+    height: 36px;
+  }
+  .lp-search-strip {
+    padding: 12px 14px;
+  }
+  .lp-hero-copy {
+    padding: 28px 18px;
+  }
+  .lp-h1 {
+    font-size: 28px;
+  }
+  .lp-metrics {
+    gap: 10px;
+  }
+  .lp-stage-visual {
+    padding: 24px 16px;
+  }
+  .lp-catalog-bar {
+    padding: 14px 16px;
+  }
+  .lp-cell-img {
+    padding: 14px;
+  }
+  .lp-cell-body {
+    padding: 12px 12px 14px;
+  }
+  .lp-cell-title {
+    font-size: 13.5px;
+  }
+  .lp-standards {
+    grid-template-columns: 1fr;
+  }
+  .lp-footer-top {
+    grid-template-columns: 1fr;
+  }
+  .lp-site-footer {
+    padding: 32px 18px;
+  }
+  html[data-design="boutique"] .lp-hero,
+  html[data-design="boutique"] .lp-banners {
+    padding: 0 14px;
+    margin-top: 14px;
+  }
+  html[data-design="boutique"] .lp-hero-copy {
+    padding: 28px 18px;
+    border-radius: 18px;
+  }
+  html[data-design="boutique"] .lp-stage-visual {
+    padding: 20px 14px;
+  }
+  html[data-design="boutique"] .lp-catalog,
+  html[data-design="boutique"] .lp-standards {
+    padding: 0 14px;
+  }
+  html[data-design="boutique"] .lp-grid {
+    gap: 10px;
+  }
+  html[data-design="boutique"] .lp-cell {
+    padding: 8px;
+    border-radius: 18px;
+  }
+  html[data-design="magic"] .lp-site-header {
+    margin: 8px 10px 0;
+    top: 8px;
+  }
+  html[data-design="magic"] .lp-hero,
+  html[data-design="magic"] .lp-banners,
+  html[data-design="magic"] .lp-catalog {
+    margin-inline: 10px;
+  }
+  html[data-design="magic"] .lp-standards {
+    margin: 18px 10px;
+  }
+  html[data-design="magic"] .lp-grid {
+    gap: 10px;
+  }
+}
+
+/* لمن يفضّل تقليل الحركة: لا حركة ولا ميلان */
+@media (prefers-reduced-motion: reduce) {
+  .lp-aurora i,
+  html[data-design="magic"] .lp-stage-media {
+    animation: none;
+  }
+  html[data-design="magic"] .lp-cell {
+    transform: none;
   }
   html[data-design="magic"] .lp-pre {
     opacity: 1;
     translate: none;
   }
-  .lp-stage-panel {
+  .lp-drawer,
+  .lp-backdrop,
+  .lp-cell-img,
+  html[data-design="boutique"] .lp-cell {
     transition: none;
   }
-}
-
-/* بطاقات المنتج في التصاميم الجديدة: الاسم فوق السعر (لا يضيق على الجوال) */
-html[data-design="gallery"] .lp-card .lp-meta,
-html[data-design="boutique"] .lp-card .lp-meta,
-html[data-design="magic"] .lp-card .lp-meta {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.35rem;
-}
-
-/* بلا عروض مفعّلة: لا نافذة «عروض الأسبوع»، ويبقى عرض المنتجات وحده في عمود واحد */
-@media (min-width: 1024px) {
-  .lp-hero.lp-hero-solo {
-    grid-template-columns: 1fr;
-  }
-}
-.lp-hero-solo .lp-stage {
-  width: 100%;
-  max-width: 880px;
-  margin-inline: auto;
 }

@@ -1,4 +1,5 @@
 import { listProducts } from "@lib/data/products"
+import { PREVIEW_FIELDS } from "@lib/util/product-fields"
 import { HttpTypes } from "@medusajs/types"
 import InteractiveLink from "@modules/common/components/interactive-link"
 import ProductPreview from "@modules/products/components/product-preview"
@@ -9,7 +10,7 @@ export default async function LatestProducts({ region }: { region: HttpTypes.Sto
     response: { products },
   } = await listProducts({
     regionId: region.id,
-    queryParams: { limit: 8, order: "-created_at" } as any,
+    queryParams: { limit: 8, order: "-created_at", fields: PREVIEW_FIELDS } as any,
   })
   if (!products.length) return null
   return (

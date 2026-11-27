@@ -1,4 +1,5 @@
 import { listProducts } from "@lib/data/products"
+import { PREVIEW_FIELDS } from "@lib/util/product-fields"
 import { getRegion } from "@lib/data/regions"
 import SearchBox from "@modules/layout/components/search-box"
 import ProductPreview from "@modules/products/components/product-preview"
@@ -41,7 +42,7 @@ export default async function SearchPage(props: Props) {
   const smart = q ? await smartSearch(q) : null
   let products: HttpTypes.StoreProduct[] = []
   if (smart?.ids.length) {
-    const list = await listProducts({ countryCode, queryParams: { id: smart.ids, limit: smart.ids.length } as any }).then(({ response }) => response.products)
+    const list = await listProducts({ countryCode, queryParams: { id: smart.ids, limit: smart.ids.length, fields: PREVIEW_FIELDS } as any }).then(({ response }) => response.products)
     const pos = new Map(smart.ids.map((id, i) => [id, i]))
     products = list.sort((x, y) => (pos.get(x.id) ?? 99) - (pos.get(y.id) ?? 99))
   } else if (q && !smart) {

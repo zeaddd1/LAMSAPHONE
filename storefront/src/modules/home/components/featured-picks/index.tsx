@@ -1,5 +1,6 @@
 import { listProducts } from "@lib/data/products"
 import { sortProducts } from "@lib/util/sort-products"
+import { PREVIEW_FIELDS } from "@lib/util/product-fields"
 import { HttpTypes } from "@medusajs/types"
 import ProductPreview from "@modules/products/components/product-preview"
 
@@ -14,7 +15,7 @@ export default async function FeaturedPicks({ title, region }: { title: string; 
     response: { products },
   } = await listProducts({
     regionId: region.id,
-    queryParams: { limit: 100 } as any,
+    queryParams: { limit: 100, fields: PREVIEW_FIELDS } as any,
   })
   const top = sortProducts(products.filter(ranked), "created_at").slice(0, 8)
   if (!top.length) return null

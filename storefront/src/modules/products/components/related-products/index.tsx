@@ -1,3 +1,4 @@
+import { PREVIEW_FIELDS } from "@lib/util/product-fields"
 import { t } from "@lib/i18n/ar"
 import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
@@ -33,6 +34,8 @@ export default async function RelatedProducts({
       .filter(Boolean) as string[]
   }
   queryParams.is_giftcard = false
+  // حقول البطاقة فقط (أخف بكثير)
+  ;(queryParams as any).fields = PREVIEW_FIELDS
 
   const products = await listProducts({
     queryParams,

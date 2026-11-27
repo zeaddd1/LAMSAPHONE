@@ -1,5 +1,6 @@
 import { t } from "@lib/i18n/ar"
 import { listProducts } from "@lib/data/products"
+import { PREVIEW_FIELDS } from "@lib/util/product-fields"
 import { HttpTypes } from "@medusajs/types"
 import { Text } from "@medusajs/ui"
 
@@ -19,7 +20,7 @@ export default async function ProductRail({
     regionId: region.id,
     queryParams: {
       collection_id: collection.id,
-      fields: "*variants.calculated_price",
+      fields: PREVIEW_FIELDS,
     },
   })
 

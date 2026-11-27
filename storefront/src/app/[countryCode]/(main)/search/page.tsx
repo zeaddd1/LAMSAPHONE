@@ -11,16 +11,21 @@ import { whatsappLink } from "@lib/store-info"
 const BACKEND = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000"
 type Smart = { ids: string[]; approximate: boolean; suggestion?: string; service?: { key: string; label: string } }
 async function smartSearch(q: string): Promise<Smart | null> {
-  try {
-    const r = await fetch(`${BACKEND}/store/smart-search?q=${encodeURIComponent(q)}&limit=24`, {
-      headers: { "x-publishable-api-key": process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY || "" },
-      // بلا تخزين: نتيجة البحث دائماً من آخر نسخة (الباك إند نفسه يخزّن الفهرس دقيقتين)
-      cache: "no-store",
-    })
-    return r.ok ? await r.json() : null
-  } catch {
-    return null
+  // محاولتان: إن كان الخادم يعيد التشغيل لحظياً نعيد بعد ثانية بدل إظهار خطأ
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await fetch(`${BACKEND}/store/smart-search?q=${encodeURIComponent(q)}&limit=24`, {
+        headers: { "x-publishable-api-key": process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY || "" },
+        // بلا تخزين: نتيجة البحث دائماً من آخر نسخة (الباك إند نفسه يخزّن الفهرس دقيقتين)
+        cache: "no-store",
+        signal: AbortSignal.timeout(6000),
+      })
+      if (r.ok) return await r.json()
+      if (r.status < 500) return null
+    } catch {}
+    if (attempt === 0) await new Promise((res) => setTimeout(res, 1000))
   }
+  return null
 }
 
 export const metadata: Metadata = { title: "بحث", robots: { index: false } }
@@ -42,12 +47,17 @@ export default async function SearchPage(props: Props) {
   const smart = q ? await smartSearch(q) : null
   let products: HttpTypes.StoreProduct[] = []
   if (smart?.ids.length) {
-    const list = await listProducts({ countryCode, queryParams: { id: smart.ids, limit: smart.ids.length, fields: PREVIEW_FIELDS } as any }).then(({ response }) => response.products)
+    // إن تعذّر الوصول للمتجر لحظياً (أثناء إعادة تشغيل الخادم) تظهر بطاقة واتساب بدل صفحة خطأ
+    const list = await listProducts({ countryCode, queryParams: { id: smart.ids, limit: smart.ids.length, fields: PREVIEW_FIELDS } as any })
+      .then(({ response }) => response.products)
+      .catch(() => [] as HttpTypes.StoreProduct[])
     const pos = new Map(smart.ids.map((id, i) => [id, i]))
     products = list.sort((x, y) => (pos.get(x.id) ?? 99) - (pos.get(y.id) ?? 99))
   } else if (q && !smart) {
     // الباك إند لم يرد: البحث العادي
-    products = await listProducts({ countryCode, queryParams: { q, limit: 24 } as any }).then(({ response }) => response.products)
+    products = await listProducts({ countryCode, queryParams: { q, limit: 24, fields: PREVIEW_FIELDS } as any })
+      .then(({ response }) => response.products)
+      .catch(() => [])
   }
   const approximate = Boolean(smart?.approximate && products.length)
 

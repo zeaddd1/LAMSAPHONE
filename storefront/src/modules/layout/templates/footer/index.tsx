@@ -16,7 +16,7 @@ export default async function Footer() {
   const tx = await getSiteTexts()
 
   return (
-    <footer className="border-t border-ui-border-base w-full">
+    <footer className="lp-footer border-t border-ui-border-base w-full">
       <div className="content-container flex flex-col w-full">
         <div className="flex flex-col gap-y-6 xsmall:flex-row items-start justify-between py-16">
           <div>

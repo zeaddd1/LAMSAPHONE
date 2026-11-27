@@ -5,11 +5,16 @@ import { STORE } from "@lib/store-info"
 import WhatsAppButton from "@modules/common/components/whatsapp-button"
 import GoogleAnalytics from "@modules/common/components/google-analytics"
 import { Metadata } from "next"
-import { Tajawal } from "next/font/google"
+import { IBM_Plex_Sans_Arabic, Tajawal } from "next/font/google"
+import { getHomeConfig } from "@lib/data/home-config"
+import DesignRuntime from "@modules/designs/design-runtime"
 import "styles/globals.css"
+import "styles/designs.css"
 
 // خط عربي: نحمّل الأوزان المستخدمة فقط
 const tajawal = Tajawal({ subsets: ["arabic", "latin"], weight: ["400", "500", "700"], display: "swap", variable: "--font-tajawal" })
+// خط تصميمَي «جاليري» و«بوتيك» فقط: لا يُحمَّل مسبقاً، ولا يُنزَّل إلا إن استُخدم
+const plex = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "600", "700"], display: "swap", variable: "--font-plex", preload: false })
 
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
@@ -38,12 +43,14 @@ const storeJsonLd = {
 }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {
-  const rates = await getExchangeRates()
+  const [rates, home] = await Promise.all([getExchangeRates(), getHomeConfig()])
+  const design = home.design
   return (
-    <html lang="ar" dir="rtl" data-mode="light" className={tajawal.variable}>
+    <html lang="ar" dir="rtl" data-mode={design === "magic" ? "dark" : "light"} data-design={design} className={`${tajawal.variable} ${plex.variable}${design === "magic" ? " dark" : ""}`}>
       <body className={tajawal.className}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd).replace(/</g, "\\u003c") }} />
         <GoogleAnalytics />
+        <DesignRuntime design={design} />
         <CurrencyProvider rates={rates}>
           <main className="relative">{props.children}</main>
           <WhatsAppButton />

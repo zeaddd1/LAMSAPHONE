@@ -33,7 +33,7 @@ export default async function ProductPreview({
   const isSamsungPhone = /samsung|galaxy|سامسونج|جالكسي|s\d{2}|note/i.test(product.title || "") && !/شاحن|كيبل|وصل|كفر|سماع|charger|cable|case/i.test(product.title || "")
 
   return (
-    <LocalizedClientLink href={`/products/${product.handle}`} className="group">
+    <LocalizedClientLink href={`/products/${product.handle}`} className="group lp-card">
       <div data-testid="product-wrapper" className="relative">
         {badge && (
           <span className="absolute right-2 top-2 z-10 rounded-full bg-[#FF6000] px-2.5 py-1 text-[11px] font-bold text-white shadow-md">

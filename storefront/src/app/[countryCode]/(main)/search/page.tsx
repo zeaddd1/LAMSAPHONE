@@ -84,7 +84,7 @@ export default async function SearchPage(props: Props) {
         </div>
       )}
       {approximate && <p className="mb-4 text-ui-fg-subtle">لم نجد تطابقاً تاماً، وهذه أقرب المنتجات لبحثك:</p>}
-      <ul className="grid grid-cols-2 gap-x-6 gap-y-8 small:grid-cols-3 medium:grid-cols-4">
+      <ul className="lp-grid grid grid-cols-2 gap-x-6 gap-y-8 small:grid-cols-3 medium:grid-cols-4">
         {products.map((p) => (
           <li key={p.id}>
             <ProductPreview product={p} region={region} />

@@ -7,7 +7,38 @@ import { sdk } from "../../lib/sdk"
 // صفحة "واجهة المتجر": الإعلانات أعلى الصفحة الرئيسية والمنتجات المميزة، تُحفظ في بيانات المتجر (metadata) بلا أي تعديل على قاعدة البيانات.
 
 type Banner = { id: string; active: boolean; badge: string; title: string; subtitle: string; cta: string; link: string; image: string; theme: string }
-type Cfg = { banners: Banner[]; featured: string[]; featured_title: string }
+type Design = "classic" | "gallery" | "boutique" | "magic"
+type Cfg = { banners: Banner[]; featured: string[]; featured_title: string; design: Design }
+
+// تصاميم واجهة المتجر: يختار المدير واحداً، ويظهر لكل الزبائن. لا شيء عن التصاميم يظهر في المتجر نفسه.
+const DESIGNS: { key: Design; name: string; hint: string; bg: string; surface: string; ink: string; accent: string; radius: number; dark?: boolean }[] = [
+  { key: "classic", name: "الحالي", hint: "التصميم الحالي للمتجر كما هو.", bg: "#ffffff", surface: "#f3f4f6", ink: "#0F2A47", accent: "#FF6000", radius: 8 },
+  { key: "gallery", name: "جاليري سويسري", hint: "خطوط رفيعة وشبكة منتجات أنيقة وعنوان تحريري كبير.", bg: "#F5F5F2", surface: "#ffffff", ink: "#0C0C0C", accent: "#FF6000", radius: 0 },
+  { key: "boutique", name: "بوتيك", hint: "واجهة فاخرة ببطاقات مستديرة وعرض مضيء للمنتج المميز.", bg: "#F4F6F9", surface: "#ffffff", ink: "#0F2A47", accent: "#FF6000", radius: 18 },
+  { key: "magic", name: "لمسة سحرية", hint: "تفاعلي داكن: إضاءة برتقالية متحركة، وبطاقات تميل وتتوهج مع الماوس واللمس.", bg: "#0B1020", surface: "#141B2E", ink: "#F4F6FB", accent: "#FF6000", radius: 16, dark: true },
+]
+
+const DesignPreview = ({ d }: { d: (typeof DESIGNS)[number] }) => (
+  <div className="flex h-28 flex-col gap-1.5 overflow-hidden p-2" style={{ background: d.bg, borderRadius: Math.min(d.radius, 12) }}>
+    <div className="flex items-center justify-between">
+      <div className="h-2 w-10" style={{ background: d.ink, borderRadius: 2 }} />
+      <div className="h-2 w-6" style={{ background: d.accent, borderRadius: 2 }} />
+    </div>
+    <div className="flex flex-1 items-center gap-2 p-1.5" style={{ background: d.dark ? `radial-gradient(circle at 30% 40%, ${d.accent}55, transparent 60%), ${d.surface}` : d.surface, borderRadius: Math.min(d.radius, 10) }}>
+      <div className="flex flex-1 flex-col gap-1">
+        <div className="h-1.5 w-4/5" style={{ background: d.ink, opacity: 0.85, borderRadius: 2 }} />
+        <div className="h-1.5 w-3/5" style={{ background: d.ink, opacity: 0.4, borderRadius: 2 }} />
+        <div className="mt-1 h-2 w-8" style={{ background: d.accent, borderRadius: Math.min(d.radius, 6) }} />
+      </div>
+      <div className="h-10 w-6" style={{ border: `1.5px solid ${d.ink}`, borderRadius: 4, opacity: 0.8 }} />
+    </div>
+    <div className="grid grid-cols-4 gap-1">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="h-4" style={{ background: d.surface, border: `1px solid ${d.dark ? "#26304A" : "#E2E2DD"}`, borderRadius: Math.min(d.radius, 6) }} />
+      ))}
+    </div>
+  </div>
+)
 type P = { id: string; title: string; handle: string; thumbnail?: string | null }
 
 const THEMES = [
@@ -67,7 +98,7 @@ const BannerPreview = ({ b }: { b: Banner }) => {
 const StorefrontHomePage = () => {
   const [storeId, setStoreId] = useState("")
   const [meta, setMeta] = useState<Record<string, any>>({})
-  const [cfg, setCfg] = useState<Cfg>({ banners: [], featured: [], featured_title: "" })
+  const [cfg, setCfg] = useState<Cfg>({ banners: [], featured: [], featured_title: "", design: "classic" })
   const [featuredInfo, setFeaturedInfo] = useState<Record<string, P>>({})
   const [saving, setSaving] = useState(false)
   const [dirty, setDirty] = useState(false)
@@ -82,7 +113,7 @@ const StorefrontHomePage = () => {
         setMeta(s.metadata || {})
         const h = s.metadata?.lamsa_home || {}
         // الكحلي القديم يصير أبيض
-        const c: Cfg = { banners: (h.banners || []).map((b: Banner) => (b.theme === "navy" ? { ...b, theme: "light" } : b)), featured: h.featured || [], featured_title: h.featured_title || "" }
+        const c: Cfg = { banners: (h.banners || []).map((b: Banner) => (b.theme === "navy" ? { ...b, theme: "light" } : b)), featured: h.featured || [], featured_title: h.featured_title || "", design: DESIGNS.some((d) => d.key === h.design) ? h.design : "classic" }
         setCfg(c)
         if (c.featured.length) {
           const pr: any = await sdk.admin.product.list({ id: c.featured, limit: 50, fields: "id,title,handle,thumbnail" } as any)
@@ -127,6 +158,33 @@ const StorefrontHomePage = () => {
           <Text size="small" className="text-ui-fg-subtle">عروض الأسبوع أعلى الصفحة الرئيسية والمنتجات المميزة. أي تعديل يظهر للزبائن بعد الحفظ خلال دقيقة.</Text>
         </div>
         <Button onClick={save} isLoading={saving} disabled={!dirty || !storeId}>حفظ التغييرات</Button>
+      </Container>
+
+      <Container className="flex flex-col gap-3 px-6 py-4">
+        <div>
+          <Heading level="h2">تصميم المتجر</Heading>
+          <Text size="small" className="text-ui-fg-subtle">اختر شكل واجهة المتجر لكل الزبائن، ثم «حفظ التغييرات». كل التصاميم فيها نفس المحتوى والمزايا (البحث، الأقسام، السلة، واتساب، النصوص، العروض). جرّب أي تصميم قبل حفظه بزر «معاينة».</Text>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {DESIGNS.map((d) => {
+            const on = cfg.design === d.key
+            return (
+              <div key={d.key} className={`flex flex-col gap-2 rounded-xl border-2 p-2 transition ${on ? "border-ui-fg-interactive" : "border-transparent hover:border-ui-border-strong"}`}>
+                <button type="button" className="flex flex-col gap-2 text-start" onClick={() => update((c) => ({ ...c, design: d.key }))}>
+                  <DesignPreview d={d} />
+                  <div className="flex items-center justify-between gap-2">
+                    <Text size="small" weight="plus">{d.name}</Text>
+                    {on && <Badge size="2xsmall" color="green">المختار</Badge>}
+                  </div>
+                  <Text size="xsmall" className="text-ui-fg-subtle">{d.hint}</Text>
+                </button>
+                <a className="self-start text-xs text-ui-fg-interactive underline" href={`https://lamsaphone.yemenbay.com/ye?preview_design=${d.key}`} target="_blank" rel="noreferrer">
+                  معاينة ←
+                </a>
+              </div>
+            )
+          })}
+        </div>
       </Container>
 
       <Container className="flex flex-col gap-4 px-6 py-4">

@@ -21,7 +21,7 @@ export default async function Nav() {
 
   return (
     <div className="sticky top-0 inset-x-0 z-50 group">
-      <header className="relative h-16 mx-auto border-b duration-200 bg-white border-ui-border-base">
+      <header className="lp-header relative h-16 mx-auto border-b duration-200 bg-white border-ui-border-base">
         <nav className="content-container txt-xsmall-plus text-ui-fg-subtle flex items-center justify-between w-full h-full text-small-regular">
           <div className="flex-1 basis-0 h-full flex items-center">
             <div className="h-full">
@@ -67,7 +67,7 @@ export default async function Nav() {
           </div>
         </nav>
       </header>
-      <div className="border-b border-ui-border-base bg-white px-4 py-2 small:hidden">
+      <div className="lp-header-sub border-b border-ui-border-base bg-white px-4 py-2 small:hidden">
         <SearchBox />
       </div>
     </div>

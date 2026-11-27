@@ -1,0 +1,765 @@
+/*
+ * تصاميم واجهة المتجر: يختار المدير واحداً من «واجهة المتجر» (html[data-design]).
+ * classic = التصميم الحالي بلا أي تغيير. الألوان مطابقة لشعار لمسة فون (البرتقالي #FF6000 والكحلي #0F2A47).
+ * CSS فقط: لا مكتبات، والحركة تتوقف لمن يفضّل تقليل الحركة.
+ */
+
+/* ---------- ألوان كل تصميم ---------- */
+html[data-design="gallery"] {
+  --d-bg: #f5f5f2;
+  --d-surface: #ffffff;
+  --d-alt: #ececE8;
+  --d-ink: #0c0c0c;
+  --d-muted: #66665f;
+  --d-line: #deded9;
+  --d-accent: #ff6000;
+  --d-accent-ink: #ffffff;
+  --d-radius: 0px;
+  --d-radius-sm: 2px;
+}
+html[data-design="boutique"] {
+  --d-bg: #f4f6f9;
+  --d-surface: #ffffff;
+  --d-alt: #eef2f6;
+  --d-ink: #0f2a47;
+  --d-muted: #5b667a;
+  --d-line: #e2e8f0;
+  --d-accent: #ff6000;
+  --d-accent-ink: #ffffff;
+  --d-radius: 22px;
+  --d-radius-sm: 999px;
+}
+html[data-design="magic"] {
+  --d-bg: #0b1020;
+  --d-surface: #121a2e;
+  --d-alt: #1a2340;
+  --d-ink: #f4f6fb;
+  --d-muted: #a3acc4;
+  --d-line: #26304d;
+  --d-accent: #ff6000;
+  --d-accent-ink: #ffffff;
+  --d-radius: 18px;
+  --d-radius-sm: 12px;
+  color-scheme: dark;
+}
+
+html[data-design="gallery"] body,
+html[data-design="boutique"] body,
+html[data-design="magic"] body {
+  background: var(--d-bg);
+  color: var(--d-ink);
+}
+html[data-design="gallery"] body,
+html[data-design="boutique"] body {
+  font-family: var(--font-plex), var(--font-tajawal), system-ui, sans-serif;
+}
+
+/* ---------- هيكل الصفحة الرئيسية المشترك ---------- */
+.lp-home {
+  overflow-x: clip;
+}
+.lp-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--d-surface);
+  border-bottom: 1px solid var(--d-line);
+}
+@media (min-width: 1024px) {
+  .lp-hero {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+.lp-hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 40px 20px 32px;
+}
+@media (min-width: 1024px) {
+  .lp-hero-copy {
+    padding: 56px 48px 44px;
+    border-inline-end: 1px solid var(--d-line);
+  }
+}
+.lp-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--d-muted);
+}
+.lp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--d-accent);
+  display: inline-block;
+}
+.lp-h1 {
+  max-width: 600px;
+  margin-bottom: 16px;
+  font-size: clamp(28px, 4.2vw, 52px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--d-ink);
+}
+.lp-lead {
+  max-width: 500px;
+  margin-bottom: 28px;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--d-muted);
+}
+.lp-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: var(--d-radius-sm);
+  transition: opacity 0.15s, background 0.15s, transform 0.15s;
+}
+.lp-btn-solid {
+  background: var(--d-accent);
+  border-color: var(--d-accent);
+  color: var(--d-accent-ink);
+}
+.lp-btn-solid:hover {
+  opacity: 0.88;
+}
+.lp-btn-ghost {
+  background: transparent;
+  border-color: var(--d-line);
+  color: var(--d-ink);
+}
+.lp-btn-ghost:hover {
+  background: var(--d-alt);
+}
+.lp-btn-wa {
+  background: transparent;
+  border-color: #128c7e;
+  color: #128c7e;
+  padding: 7px 14px;
+  font-size: 12.5px;
+}
+.lp-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--d-line);
+}
+.lp-metric small {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11px;
+  color: var(--d-accent);
+  font-variant-numeric: tabular-nums;
+}
+.lp-metric strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* العرض الكبير للمنتج المميز (مبدّل CSS بلا JavaScript) */
+.lp-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--d-bg);
+  min-width: 0;
+}
+.lp-stage-radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.lp-stage-panels {
+  flex: 1;
+  display: grid;
+}
+.lp-stage-panel {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease;
+}
+.lp-stage-media {
+  position: relative;
+  display: block;
+  width: min(72vw, 300px);
+  aspect-ratio: 1;
+}
+.lp-stage-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.lp-stage-info h3 {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--d-ink);
+}
+.lp-stage-code {
+  font-size: 11px;
+  color: var(--d-muted);
+  font-variant-numeric: tabular-nums;
+}
+.lp-stage-badge {
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--d-accent-ink);
+  background: var(--d-accent);
+  border-radius: var(--d-radius-sm);
+}
+.lp-stage-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--d-line);
+  background: var(--d-surface);
+}
+.lp-stage-tab {
+  min-width: 0;
+  padding: 12px;
+  cursor: pointer;
+  color: var(--d-muted);
+  border-inline-start: 1px solid var(--d-line);
+  transition: background 0.15s, color 0.15s;
+}
+.lp-stage-tab:first-child {
+  border-inline-start: 0;
+}
+.lp-stage-tab span {
+  display: block;
+  font-size: 10px;
+  opacity: 0.75;
+}
+.lp-stage-tab strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#lp-st-0:checked ~ .lp-stage-panels .lp-stage-panel-0,
+#lp-st-1:checked ~ .lp-stage-panels .lp-stage-panel-1,
+#lp-st-2:checked ~ .lp-stage-panels .lp-stage-panel-2 {
+  opacity: 1;
+  visibility: visible;
+}
+#lp-st-0:checked ~ .lp-stage-tabs .lp-stage-tab-0,
+#lp-st-1:checked ~ .lp-stage-tabs .lp-stage-tab-1,
+#lp-st-2:checked ~ .lp-stage-tabs .lp-stage-tab-2 {
+  background: var(--d-ink);
+  color: var(--d-bg);
+}
+#lp-st-0:focus-visible ~ .lp-stage-tabs .lp-stage-tab-0,
+#lp-st-1:focus-visible ~ .lp-stage-tabs .lp-stage-tab-1,
+#lp-st-2:focus-visible ~ .lp-stage-tabs .lp-stage-tab-2 {
+  outline: 2px solid var(--d-accent);
+  outline-offset: -2px;
+}
+
+.lp-banners {
+  padding-top: 8px;
+}
+
+/* شريط المزايا */
+.lp-standards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background: var(--d-line);
+  border-block: 1px solid var(--d-line);
+}
+@media (min-width: 640px) {
+  .lp-standards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .lp-standards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.lp-standard {
+  padding: 26px 22px;
+  background: var(--d-surface);
+}
+.lp-standard span {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--d-accent);
+}
+.lp-standard h4 {
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.lp-standard p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--d-muted);
+}
+
+/* ---------- عناصر مشتركة في كل الصفحات ---------- */
+html[data-design="gallery"] .lp-header,
+html[data-design="gallery"] .lp-header-sub,
+html[data-design="boutique"] .lp-header-sub {
+  background: var(--d-surface);
+  border-color: var(--d-line);
+}
+html[data-design] .lp-h2 {
+  color: var(--d-ink, inherit);
+}
+html[data-design="gallery"] .lp-footer,
+html[data-design="boutique"] .lp-footer {
+  background: var(--d-surface);
+  border-color: var(--d-line);
+}
+
+/* ================= 1) جاليري سويسري ================= */
+html[data-design="gallery"] .lp-grid {
+  gap: 1px;
+  padding: 0;
+  background: var(--d-line);
+  border: 1px solid var(--d-line);
+}
+html[data-design="gallery"] .lp-grid > li {
+  background: var(--d-surface);
+  padding: 14px 14px 18px;
+  transition: background 0.18s;
+}
+html[data-design="gallery"] .lp-grid > li:hover {
+  background: var(--d-bg);
+}
+html[data-design="gallery"] .lp-card .shadow-elevation-card-rest {
+  box-shadow: none;
+  border-radius: 0;
+}
+html[data-design="gallery"] .lp-card img {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-design="gallery"] .lp-card:hover img {
+  transform: scale(1.04);
+}
+html[data-design="gallery"] .lp-h2 {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  border-bottom: 1.5px solid var(--d-ink);
+  padding-bottom: 10px;
+}
+
+/* ================= 2) بوتيك ================= */
+html[data-design="boutique"] .lp-header {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  border-color: transparent;
+  box-shadow: 0 4px 24px rgba(15, 42, 71, 0.06);
+}
+html[data-design="boutique"] .lp-hero {
+  max-width: 1320px;
+  margin: 20px auto 0;
+  padding: 0 14px;
+  gap: 18px;
+  background: transparent;
+  border: 0;
+}
+@media (min-width: 1024px) {
+  html[data-design="boutique"] .lp-hero {
+    grid-template-columns: 1fr;
+    padding: 0 28px;
+  }
+}
+html[data-design="boutique"] .lp-hero-copy {
+  align-items: center;
+  text-align: center;
+  border: 0;
+  border-radius: 26px;
+  color: #f8fafc;
+  background: radial-gradient(120% 140% at 85% 0%, rgba(255, 96, 0, 0.32) 0%, transparent 45%), linear-gradient(135deg, #0f2a47 0%, #16365c 100%);
+  box-shadow: 0 24px 50px rgba(15, 42, 71, 0.18);
+}
+html[data-design="boutique"] .lp-hero-copy .lp-h1 {
+  color: #fff;
+  margin-inline: auto;
+}
+html[data-design="boutique"] .lp-hero-copy .lp-lead {
+  color: #c7d2e3;
+  margin-inline: auto;
+}
+html[data-design="boutique"] .lp-eyebrow {
+  padding: 6px 14px;
+  color: #dbe4f0;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+}
+html[data-design="boutique"] .lp-cta {
+  justify-content: center;
+}
+html[data-design="boutique"] .lp-hero-copy .lp-btn-ghost {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+html[data-design="boutique"] .lp-hero-copy .lp-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+html[data-design="boutique"] .lp-metrics {
+  width: 100%;
+  max-width: 760px;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+html[data-design="boutique"] .lp-metric strong {
+  color: #fff;
+}
+html[data-design="boutique"] .lp-stage {
+  overflow: hidden;
+  background: var(--d-surface);
+  border: 1px solid var(--d-line);
+  border-radius: 24px;
+  box-shadow: 0 12px 30px rgba(15, 42, 71, 0.06);
+}
+@media (min-width: 768px) {
+  html[data-design="boutique"] .lp-stage-panel {
+    flex-direction: row;
+    justify-content: center;
+    gap: 40px;
+  }
+  html[data-design="boutique"] .lp-stage-info {
+    align-items: flex-start;
+    text-align: start;
+    max-width: 380px;
+  }
+}
+html[data-design="boutique"] .lp-stage-tabs {
+  gap: 10px;
+  padding: 10px;
+  background: var(--d-alt);
+}
+html[data-design="boutique"] .lp-stage-tab {
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+html[data-design="boutique"] #lp-st-0:checked ~ .lp-stage-tabs .lp-stage-tab-0,
+html[data-design="boutique"] #lp-st-1:checked ~ .lp-stage-tabs .lp-stage-tab-1,
+html[data-design="boutique"] #lp-st-2:checked ~ .lp-stage-tabs .lp-stage-tab-2 {
+  background: var(--d-surface);
+  color: var(--d-ink);
+  border-color: var(--d-line);
+  box-shadow: 0 4px 12px rgba(15, 42, 71, 0.08);
+}
+html[data-design="boutique"] .lp-grid {
+  column-gap: 18px;
+  row-gap: 18px;
+}
+html[data-design="boutique"] .lp-grid > li {
+  padding: 12px;
+  background: var(--d-surface);
+  border: 1px solid var(--d-line);
+  border-radius: var(--d-radius);
+  box-shadow: 0 6px 20px rgba(15, 42, 71, 0.04);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+html[data-design="boutique"] .lp-grid > li:hover {
+  transform: translateY(-5px);
+  border-color: #cbd5e1;
+  box-shadow: 0 20px 40px rgba(15, 42, 71, 0.1);
+}
+html[data-design="boutique"] .lp-card .shadow-elevation-card-rest {
+  box-shadow: none;
+  border-radius: 16px;
+  background: var(--d-alt);
+}
+html[data-design="boutique"] .lp-standards {
+  max-width: 1320px;
+  margin: 28px auto 40px;
+  padding: 0 14px;
+  gap: 16px;
+  background: transparent;
+  border: 0;
+}
+html[data-design="boutique"] .lp-standard {
+  border: 1px solid var(--d-line);
+  border-radius: 20px;
+  box-shadow: 0 4px 14px rgba(15, 42, 71, 0.03);
+}
+
+/* ================= 3) لمسة سحرية (تفاعلي داكن) ================= */
+/* ألوان ثابتة في المكوّنات الحالية تصير داكنة */
+html[data-design="magic"] .bg-white,
+html[data-design="magic"] .bg-gray-50,
+html[data-design="magic"] .bg-ui-bg-base {
+  background-color: var(--d-surface) !important;
+}
+html[data-design="magic"] .text-brand-navy,
+html[data-design="magic"] .text-black,
+html[data-design="magic"] .text-ui-fg-base {
+  color: var(--d-ink) !important;
+}
+html[data-design="magic"] .text-gray-600,
+html[data-design="magic"] .text-gray-500,
+html[data-design="magic"] .text-ui-fg-subtle,
+html[data-design="magic"] .text-ui-fg-muted {
+  color: var(--d-muted) !important;
+}
+html[data-design="magic"] .border-gray-100,
+html[data-design="magic"] .border-gray-200,
+html[data-design="magic"] .border-gray-300,
+html[data-design="magic"] .border-ui-border-base {
+  border-color: var(--d-line) !important;
+}
+html[data-design="magic"] input,
+html[data-design="magic"] select,
+html[data-design="magic"] textarea {
+  background-color: var(--d-alt);
+  color: var(--d-ink);
+  border-color: var(--d-line);
+}
+html[data-design="magic"] .lp-header {
+  background: rgba(11, 16, 32, 0.72) !important;
+  backdrop-filter: saturate(1.5) blur(16px);
+  -webkit-backdrop-filter: saturate(1.5) blur(16px);
+  border-color: transparent !important;
+  box-shadow: 0 1px 0 rgba(255, 96, 0, 0.25), 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+html[data-design="magic"] .lp-header img,
+html[data-design="magic"] .lp-footer img {
+  /* الشعار نفسه لا يتغير: خلفية فاتحة صغيرة خلفه حتى يبقى واضحاً */
+  background: #fff;
+  border-radius: 10px;
+  padding: 2px 6px;
+}
+html[data-design="magic"] .lp-footer {
+  background: #080c18 !important;
+  border-color: var(--d-line) !important;
+}
+html[data-design="magic"] .lp-hero {
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(120% 90% at 100% 0%, #1b2547 0%, var(--d-bg) 55%);
+  border-color: var(--d-line);
+}
+html[data-design="magic"] .lp-hero-copy {
+  border-color: rgba(255, 255, 255, 0.06);
+}
+html[data-design="magic"] .lp-stage,
+html[data-design="magic"] .lp-stage-tabs {
+  background: transparent;
+}
+html[data-design="magic"] .lp-stage-tabs {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-design="magic"] .lp-stage-tab {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-design="magic"] #lp-st-0:checked ~ .lp-stage-tabs .lp-stage-tab-0,
+html[data-design="magic"] #lp-st-1:checked ~ .lp-stage-tabs .lp-stage-tab-1,
+html[data-design="magic"] #lp-st-2:checked ~ .lp-stage-tabs .lp-stage-tab-2 {
+  background: linear-gradient(135deg, rgba(255, 96, 0, 0.9), #ff8a3d);
+  color: #fff;
+}
+html[data-design="magic"] .lp-h1 {
+  background: linear-gradient(100deg, #ffffff 0%, #ffd2b3 35%, #ff8a3d 50%, #ffd2b3 65%, #ffffff 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: lp-shimmer 7s ease-in-out infinite;
+}
+html[data-design="magic"] .lp-btn-solid {
+  box-shadow: 0 0 0 1px rgba(255, 96, 0, 0.6), 0 10px 30px -6px rgba(255, 96, 0, 0.7);
+}
+html[data-design="magic"] .lp-btn-solid:hover {
+  transform: translateY(-2px);
+  opacity: 1;
+}
+html[data-design="magic"] .lp-btn-ghost {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+html[data-design="magic"] .lp-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+html[data-design="magic"] .lp-stage-media {
+  filter: drop-shadow(0 25px 45px rgba(255, 96, 0, 0.28));
+  animation: lp-float 6s ease-in-out infinite;
+}
+/* الإضاءة المتحركة خلف العنوان */
+.lp-aurora {
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  filter: blur(60px);
+  opacity: 0.75;
+}
+.lp-aurora i {
+  position: absolute;
+  width: 42vmax;
+  height: 42vmax;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+.lp-aurora i:nth-child(1) {
+  top: 0;
+  right: 5%;
+  background: radial-gradient(circle, rgba(255, 96, 0, 0.55), transparent 65%);
+  animation: lp-drift-a 16s ease-in-out infinite alternate;
+}
+.lp-aurora i:nth-child(2) {
+  bottom: 0;
+  left: 0;
+  background: radial-gradient(circle, rgba(52, 104, 255, 0.35), transparent 65%);
+  animation: lp-drift-b 19s ease-in-out infinite alternate;
+}
+.lp-aurora i:nth-child(3) {
+  top: 30%;
+  left: 35%;
+  width: 26vmax;
+  height: 26vmax;
+  background: radial-gradient(circle, rgba(255, 176, 90, 0.35), transparent 65%);
+  animation: lp-drift-a 13s ease-in-out infinite alternate-reverse;
+}
+/* البطاقات: ميلان وتوهج يتبع المؤشر (القيم من magic-fx) */
+html[data-design="magic"] .lp-grid {
+  column-gap: 16px;
+  row-gap: 18px;
+}
+html[data-design="magic"] .lp-grid > li {
+  perspective: 900px;
+}
+html[data-design="magic"] .lp-card {
+  position: relative;
+  display: block;
+  padding: 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)), var(--d-surface);
+  border: 1px solid var(--d-line);
+  border-radius: var(--d-radius);
+  transform: rotateX(var(--lp-rx, 0deg)) rotateY(var(--lp-ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease, box-shadow 0.3s ease, border-color 0.3s ease, opacity 0.6s ease, translate 0.6s ease;
+}
+html[data-design="magic"] .lp-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(380px circle at var(--lp-gx, 50%) var(--lp-gy, 50%), rgba(255, 96, 0, 0.22), transparent 45%);
+  transition: opacity 0.3s ease;
+}
+html[data-design="magic"] .lp-card:hover {
+  border-color: rgba(255, 96, 0, 0.55);
+  box-shadow: 0 0 0 1px rgba(255, 96, 0, 0.25), 0 24px 50px -12px rgba(255, 96, 0, 0.45);
+}
+html[data-design="magic"] .lp-card:hover::after {
+  opacity: 1;
+}
+html[data-design="magic"] .lp-card .shadow-elevation-card-rest {
+  background: #fff;
+  box-shadow: none;
+  border-radius: 12px;
+}
+html[data-design="magic"] .lp-standards {
+  gap: 14px;
+  padding: 0 14px 40px;
+  background: transparent;
+  border: 0;
+}
+html[data-design="magic"] .lp-standard {
+  border: 1px solid var(--d-line);
+  border-radius: var(--d-radius);
+  background: linear-gradient(160deg, rgba(255, 96, 0, 0.08), transparent 45%), var(--d-surface);
+}
+/* الظهور التدريجي (تضيف magic-fx الأصناف؛ بدون JavaScript يبقى كل شيء ظاهراً) */
+html[data-design="magic"] .lp-pre {
+  opacity: 0;
+  translate: 0 18px;
+}
+html[data-design="magic"] .lp-pre.lp-in {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: var(--lp-delay, 0ms);
+}
+html[data-design="magic"] .lp-reveal.lp-pre {
+  transition: opacity 0.7s ease, translate 0.7s ease;
+}
+
+@keyframes lp-shimmer {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0% 0;
+  }
+}
+@keyframes lp-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes lp-drift-a {
+  to {
+    transform: translate(-12%, 10%) scale(1.15);
+  }
+}
+@keyframes lp-drift-b {
+  to {
+    transform: translate(14%, -8%) scale(0.9);
+  }
+}
+
+/* تقليل الحركة: كل شيء ثابت وظاهر */
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="magic"] .lp-h1,
+  html[data-design="magic"] .lp-stage-media,
+  .lp-aurora i {
+    animation: none !important;
+  }
+  html[data-design="magic"] .lp-card {
+    transform: none !important;
+  }
+  html[data-design="magic"] .lp-pre {
+    opacity: 1;
+    translate: none;
+  }
+  .lp-stage-panel {
+    transition: none;
+  }
+}

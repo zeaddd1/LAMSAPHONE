@@ -21,8 +21,8 @@ export default async function FeaturedPicks({ title, region }: { title: string; 
   if (!top.length) return null
   return (
     <div className="content-container py-12">
-      <h2 className="mb-8 text-2xl font-bold text-brand-navy">{title || "عروض ومنتجات مميزة"}</h2>
-      <ul className="grid grid-cols-2 gap-x-6 gap-y-10 small:grid-cols-4">
+      <h2 className="lp-h2 mb-8 text-2xl font-bold text-brand-navy">{title || "عروض ومنتجات مميزة"}</h2>
+      <ul className="lp-grid grid grid-cols-2 gap-x-6 gap-y-10 small:grid-cols-4">
         {top.map((p) => (
           <li key={p.id}>
             <ProductPreview product={p} region={region} isFeatured />

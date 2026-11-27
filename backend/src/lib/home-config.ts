@@ -12,7 +12,10 @@ export type HomeBanner = {
   image: string
   theme: "navy" | "orange" | "dark" | "light"
 }
-export type HomeConfig = { banners: HomeBanner[]; featured: string[]; featured_title: string }
+// تصميم واجهة المتجر الذي يختاره المدير من «واجهة المتجر»: classic الحالي (الافتراضي)، gallery، boutique، magic
+export const STORE_DESIGNS = ["classic", "gallery", "boutique", "magic"] as const
+export type StoreDesign = (typeof STORE_DESIGNS)[number]
+export type HomeConfig = { banners: HomeBanner[]; featured: string[]; featured_title: string; design: StoreDesign }
 
 const THEMES = ["navy", "orange", "dark", "light"]
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "")
@@ -42,5 +45,6 @@ export function cleanHomeConfig(raw: any): HomeConfig {
   const featured = (Array.isArray(raw?.featured) ? raw.featured : [])
     .filter((id: unknown) => typeof id === "string" && /^prod_[A-Za-z0-9]+$/.test(id))
     .slice(0, 24)
-  return { banners: banners.filter((b: HomeBanner) => b.title), featured, featured_title: str(raw?.featured_title, 60) }
+  const design: StoreDesign = (STORE_DESIGNS as readonly string[]).includes(raw?.design) ? raw.design : "classic"
+  return { banners: banners.filter((b: HomeBanner) => b.title), featured, featured_title: str(raw?.featured_title, 60), design }
 }

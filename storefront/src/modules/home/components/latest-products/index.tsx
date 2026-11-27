@@ -16,10 +16,10 @@ export default async function LatestProducts({ region }: { region: HttpTypes.Sto
   return (
     <div className="content-container py-12">
       <div className="flex justify-between items-center mb-8">
-        <h2 className="text-2xl font-bold text-brand-navy">وصل حديثاً</h2>
+        <h2 className="lp-h2 text-2xl font-bold text-brand-navy">وصل حديثاً</h2>
         <InteractiveLink href="/store">عرض الكل</InteractiveLink>
       </div>
-      <ul className="grid grid-cols-2 small:grid-cols-4 gap-x-6 gap-y-10">
+      <ul className="lp-grid grid grid-cols-2 small:grid-cols-4 gap-x-6 gap-y-10">
         {products.map((p) => (
           <li key={p.id}>
             <ProductPreview product={p} region={region} isFeatured />
